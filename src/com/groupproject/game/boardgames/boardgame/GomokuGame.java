@@ -36,8 +36,8 @@ public class GomokuGame extends Game {
         players = new ArrayList<>();
         // 默认名称，在 GameLauncher 中将覆盖为玩家输入的名称
         // 同时设置内部 id：player1=1, player2=2
-        players.add(new Player("Player 1", 'O', 1));
-        players.add(new Player("Player 2", 'X', 2));
+        players.add(new Player("Player 1", 'O', 1));    // 可以修改玩家标识
+        players.add(new Player("Player 2", 'X', 2));    // 可以修改玩家标识
     }
 
     @Override
@@ -58,17 +58,6 @@ public class GomokuGame extends Game {
             int playerId = getCurrentPlayer().getPlayerId(); // 1 或 2
             ((GomokuBoard) board).placeMove(gm.getRow(), gm.getCol(), playerId);
         }
-    }
-
-    @Override
-    public boolean checkWin() {
-        // 可以在每次移动后调用 checkWinCondition，本示例中单独实现检查逻辑放在 checkWinCondition 方法中
-        return false;
-    }
-
-    @Override
-    public boolean isDraw() {
-        return ((GomokuBoard) board).isFull();
     }
 
     @Override
@@ -107,6 +96,7 @@ public class GomokuGame extends Game {
         int playerId = getCurrentPlayer().getPlayerId();
         GomokuBoard gBoard = (GomokuBoard) board;
         int needed = 5;
+        // 沿上下左右斜上斜下方向计数连续相同 playerId 的棋子个数
         int[][] directions = { {0, 1}, {1, 0}, {1, 1}, {1, -1} };
         for (int[] dir : directions) {
             int count = 1;

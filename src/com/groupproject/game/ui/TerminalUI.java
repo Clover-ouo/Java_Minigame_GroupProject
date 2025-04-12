@@ -15,21 +15,19 @@ import java.util.*;
 /**
  * TerminalUI 为终端界面的实现类。
  * 功能包括：
- * 1. 询问玩家名称并加载已有记录（存储在 records 文件夹中，每个玩家一个 txt 文件）。
+ * 1. 询问玩家名称、选择谁先开局，并加载已有记录（存储在 records 文件夹中，每个玩家一个 txt 文件）。
  * 2. 显示游戏列表供选择（目前仅有五子棋）。
  * 3. 启动游戏后进入回合逻辑，结束后更新玩家记录和写入游戏记录到 records/gameRecords.txt 文件中。
+ * 4. 游戏结束后可选择：再玩一局 / 返回游戏菜单 / 退出游戏。
  */
 public class TerminalUI {
 
     private Scanner scanner;
-    // 用于保存玩家与历史累计得分，对应记录文件中的内容
-    private Map<String, Integer> playerRecordMap;
     // 文件夹路径
     private final String recordsFolder = "records";
 
     public TerminalUI() {
         scanner = new Scanner(System.in);
-        playerRecordMap = new HashMap<>();
         // 检查 records 文件夹是否存在，不存在则创建
         File folder = new File(recordsFolder);
         if (!folder.exists()) {
@@ -51,7 +49,7 @@ public class TerminalUI {
                 }
             }
         } catch (IOException | NumberFormatException e) {
-            System.out.println("读取 " + playerName + " 记录失败，初始化为0分。");
+            System.out.println("Failed to read " + playerName + " record, initialized to 0 points.");
         }
         return 0;
     }
@@ -64,7 +62,7 @@ public class TerminalUI {
         try (FileWriter writer = new FileWriter(filePath)) {
             writer.write(String.valueOf(score));
         } catch (IOException e) {
-            System.out.println("保存 " + playerName + " 记录失败。");
+            System.out.println("Failed to save " + playerName + " record.");
         }
     }
 
@@ -76,114 +74,193 @@ public class TerminalUI {
         try (FileWriter writer = new FileWriter(filePath, true)) {
             writer.write(record + "\n");
         } catch (IOException e) {
-            System.out.println("写入游戏记录失败。");
+            System.out.println("Failed to write the game record.");
         }
+    }
+
+    /**
+     * 选择先手玩家，反复询问直到输入有效
+     */
+    private void chooseFirstPlayer(Game game) {
+        int choice = -1;
+        while (choice != 1 && choice != 2) {
+            System.out.println("\nPlease determine who will start first:");
+            System.out.println("1. " + game.getPlayers().get(0).getName());
+            System.out.println("2. " + game.getPlayers().get(1).getName());
+            System.out.print("Please enter the number to select the first player (1 or 2): ");
+            try {
+                choice = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input, please enter the number 1 or 2.");
+            }
+        }
+        // 将 currentPlayerIndex 设置为相应值（0 或 1）
+        if (choice == 1) {
+            game.setCurrentPlayerIndex(0);
+        } else {
+            game.setCurrentPlayerIndex(1);
+        }
+    }
+
+    /**
+     * 游戏回合逻辑（以五子棋为例）。
+     * 返回获胜玩家的名称；如果平局返回 "平局"。
+     */
+    private String playGame(Game game) {
+        // 重置棋盘状态
+        game.initializeBoard();
+        System.out.println("\nInitial Board State:");
+        game.getBoard().printExternalBoard();
+
+        // 先选择先手玩家
+        chooseFirstPlayer(game);
+
+        boolean gameEnded = false;
+        String winner = "Draw";
+        while (!gameEnded) {
+            System.out.println("\nRound: " + game.getRound());     // 有一点点的问题：round在新一局是不会重新开始
+            System.out.println("Current Player: " + game.getCurrentPlayer().getName());
+            System.out.print("Please enter your drop position (row column, example: 7 7): ");
+            int row = -1, col = -1;
+            try {
+                row = Integer.parseInt(scanner.next());
+                col = Integer.parseInt(scanner.next());
+            } catch (NumberFormatException e) {
+                System.out.println("The input format is incorrect. Please enter two integers.");
+                scanner.nextLine(); // 清空行输入
+                continue;
+            }
+            scanner.nextLine(); // 消耗换行
+
+            GomokuMove move = new GomokuMove(row, col);
+            if (game.isValidMove(move)) {
+                game.makeMove(move);
+                game.getBoard().printExternalBoard();
+
+                if (game.checkWinCondition(game.getBoard(), move)) {
+                    winner = game.getCurrentPlayer().getName();
+                    System.out.println(winner + " Win!");
+                    game.updateScore(game.getCurrentPlayer(), 1);
+                    gameEnded = true;
+                } else if (game.checkDrawCondition(game.getBoard())) {
+                    System.out.println("Draw!");
+                    gameEnded = true;
+                } else {
+                    game.switchRound();
+                }
+            } else {
+                System.out.println("Invalid field, please Re-enter.");
+            }
+        }
+        return winner;
+    }
+
+    /**
+     * 显示游戏结束后的选项：再玩一局、返回游戏菜单、退出游戏。
+     * 反复询问直到输入正确（1、2、或3），返回对应编号。
+     */
+    private int postGameMenu() {
+        int choice = -1;
+        while (choice != 1 && choice != 2 && choice != 3) {
+            System.out.println("\nPlease select the next action:");
+            System.out.println("1. Play Again");
+            System.out.println("2. Back To Game Menu");
+            System.out.println("3. Exit Game");
+            System.out.print("Please enter the selected number: ");
+            try {
+                choice = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input, please enter numbers 1, 2, or 3.");
+            }
+        }
+        return choice;
     }
 
     /**
      * 运行终端界面的整体流程
      */
     public void run() {
-        System.out.println("欢迎使用 Terminal UI 游戏界面！");
-        // 询问玩家名称
-        System.out.print("请输入 Player 1 的名称: ");
+        System.out.println("Welcome to the Terminal UI game interface!");
+        // 获取玩家名称并加载记录
+        System.out.print("Please enter the Name of Player 1: ");
         String name1 = scanner.nextLine().trim();
-        System.out.print("请输入 Player 2 的名称: ");
+        System.out.print("Please enter the Name of Player 2: ");
         String name2 = scanner.nextLine().trim();
 
-        // 读取已有记录
-        int score1 = loadPlayerRecord(name1);
-        int score2 = loadPlayerRecord(name2);
-
-        System.out.println("玩家记录：");
-        System.out.println(name1 + " 历史累计得分: " + score1);
-        System.out.println(name2 + " 历史累计得分: " + score2);
+        int fileScore1 = loadPlayerRecord(name1);
+        int fileScore2 = loadPlayerRecord(name2);
+        System.out.println("Player Records:");
+        System.out.println(name1 + " Historical cumulative score: " + fileScore1);
+        System.out.println(name2 + " Historical cumulative score: " + fileScore2);
 
         // 构造玩家对象
         Player player1 = new Player(name1, 'O', 1);
         Player player2 = new Player(name2, 'X', 2);
 
-        // 显示游戏列表
-        System.out.println("\n当前可玩的游戏列表：");
-        System.out.println("1. 五子棋 (Gomoku)");
-        // 未来可以增加其他游戏选项
-
-        System.out.print("请输入想玩的游戏编号: ");
-        int choice = scanner.nextInt();
-        scanner.nextLine(); // 消耗换行
-
-        Game game = null;
-        switch (choice) {
-            case 1:
-                game = new GomokuGame();
-                // 设置玩家信息，覆盖默认值
-                game.players.set(0, player1);
-                game.players.set(1, player2);
-                break;
-            default:
-                System.out.println("无效选择，默认启动五子棋。");
-                game = new GomokuGame();
-                game.players.set(0, player1);
-                game.players.set(1, player2);
-                break;
-        }
-
-        // 显示初始棋盘状态（外部棋盘打印，带坐标）
-        System.out.println("\n初始棋盘状态：");
-        game.getBoard().printExternalBoard();
-
-        // 游戏开始，回合逻辑（以五子棋为例）
-        boolean gameEnded = false;
-        while (!gameEnded) {
-            System.out.println("\n回合: " + game.getRound());
-            System.out.println("当前玩家: " + game.getCurrentPlayer().getName());
-            System.out.print("请输入你的落子位置 (行 列，例：7 7): ");
-            int row = scanner.nextInt();
-            int col = scanner.nextInt();
-            scanner.nextLine(); // 消耗换行
-
-            com.groupproject.game.boardgames.move.GomokuMove move = new com.groupproject.game.boardgames.move.GomokuMove(row, col);
-
-            if (game.isValidMove(move)) {
-                game.makeMove(move);
-                // 打印更新后的棋盘状态
-                game.getBoard().printExternalBoard();
-
-                if (game.checkWinCondition(game.getBoard(), move)) {
-                    System.out.println(game.getCurrentPlayer().getName() + " 获胜!");
-                    game.updateScore(game.getCurrentPlayer(), 1);
-                    gameEnded = true;
+        boolean exitAll = false;
+        while (!exitAll) {
+            // 显示游戏菜单
+            System.out.println("\nCurrent Available Games: ");
+            System.out.println("1. 五子棋 (Gomoku)");
+            System.out.print("Please enter the game number you want to play: ");
+            int choice = -1;
+            while (choice != 1) {  // 此处目前只有五子棋，所以只接受 1
+                try {
+                    choice = Integer.parseInt(scanner.nextLine().trim());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input, please enter the game number.");
                 }
-                if (game.checkDrawCondition(game.getBoard())) {
-                    System.out.println("平局!");
-                    gameEnded = true;
+                if (choice != 1) {
+                    System.out.println("Invalid selection. Gobang starts by default.");
+                    choice = 1;
                 }
-                if (!gameEnded) {
-                    game.switchRound();
+            }
+
+            Game game = new GomokuGame();
+            // 设置玩家信息（按固定顺序存放，后续先手顺序由 chooseFirstPlayer() 决定）
+            game.getPlayers().set(0, player1);
+            game.getPlayers().set(1, player2);
+
+            // 在同一游戏菜单下，可重复玩该游戏局数
+            boolean backToMenu = false;
+            while (!backToMenu) {
+                // 进行单局游戏，playGame 返回获胜玩家名称（或 "平局"）
+                String winner = playGame(game);
+
+                // 写入本局游戏记录，格式：时间, 游戏名称, 玩家1, 玩家2, 获胜者
+                String record = String.format("%s, Gomoku, %s, %s, Winner: %s",
+                        new Date().toString(), name1, name2, winner);
+                appendGameRecord(record);
+
+                // 更新文件记录：如果有胜者则累加，否则平局不更新
+                if (!winner.equals("平局")) {
+                    // 重新从文件加载，保证基于原有累计得分更新
+                    if (winner.equals(player1.getName())) {
+                        fileScore1 = loadPlayerRecord(name1) + 1;
+                        savePlayerRecord(name1, fileScore1);
+                    } else if (winner.equals(player2.getName())) {
+                        fileScore2 = loadPlayerRecord(name2) + 1;
+                        savePlayerRecord(name2, fileScore2);
+                    }
                 }
-            } else {
-                System.out.println("无效的落子，请重新输入。");
+                System.out.println("\nCurrent cumulative score:");
+                System.out.println(name1 + ": " + loadPlayerRecord(name1));
+                System.out.println(name2 + ": " + loadPlayerRecord(name2));
+
+                int postChoice = postGameMenu();
+                if (postChoice == 1) {
+                    // 再玩一局（注意 playGame 内部已调用 initializeBoard() 重置棋盘）
+                    continue;
+                } else if (postChoice == 2) {
+                    // 返回游戏菜单
+                    backToMenu = true;
+                } else {
+                    // 退出游戏
+                    System.out.println("Exit the game, thanks for playing!");
+                    backToMenu = true;
+                    exitAll = true;
+                }
             }
         }
-
-        // 更新玩家记录（累计分数）
-        // 注意：这里只更新胜者的分数，平局则不作更新（可根据需求扩展）
-        int finalScore1 = (game.players.get(0).getPlayerId() == game.getCurrentPlayer().getPlayerId())
-                ? score1 + 1 : score1;
-        int finalScore2 = (game.players.get(1).getPlayerId() == game.getCurrentPlayer().getPlayerId())
-                ? score2 + 1 : score2;
-        savePlayerRecord(name1, finalScore1);
-        savePlayerRecord(name2, finalScore2);
-
-        // 写入本局游戏记录（示例记录格式：时间,游戏名称,玩家1,玩家2,胜者）
-        String winner = game.checkWinCondition(game.getBoard(), new com.groupproject.game.boardgames.move.GomokuMove(-1, -1))
-                ? game.getCurrentPlayer().getName() : "平局";
-        String record = String.format("%s, Gomoku, %s, %s, Winner: %s",
-                new Date().toString(), name1, name2, winner);
-        appendGameRecord(record);
-
-        System.out.println("\n==== 游戏结束 ====");
-        System.out.println(name1 + " 当前累计得分: " + finalScore1);
-        System.out.println(name2 + " 当前累计得分: " + finalScore2);
     }
 }
