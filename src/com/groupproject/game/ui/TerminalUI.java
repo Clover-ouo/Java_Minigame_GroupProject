@@ -2,6 +2,9 @@ package com.groupproject.game.ui;
 
 import com.groupproject.game.boardgames.boardgame.Game;
 import com.groupproject.game.boardgames.boardgame.GomokuGame;
+import com.groupproject.game.boardgames.boardgame.NineTicTacToeGame;
+import com.groupproject.game.boardgames.boardgame.ReversiGame;
+import com.groupproject.game.boardgames.boardgame.ReversiGame;
 import com.groupproject.game.boardgames.move.GomokuMove;
 import com.groupproject.game.player.Player;
 
@@ -202,21 +205,30 @@ public class TerminalUI {
             // 显示游戏菜单
             System.out.println("\nCurrent Available Games: ");
             System.out.println("1. 五子棋 (Gomoku)");
+            System.out.println("2. 九宫格井字棋 (Nine Tic-Tac-Toe)");
+            System.out.println("3. 翻转棋 (Reversi)");
             System.out.print("Please enter the game number you want to play: ");
-            int choice = -1;
-            while (choice != 1) {  // 此处目前只有五子棋，所以只接受 1
-                try {
-                    choice = Integer.parseInt(scanner.nextLine().trim());
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid input, please enter the game number.");
-                }
-                if (choice != 1) {
-                    System.out.println("Invalid selection. Gobang starts by default.");
-                    choice = 1;
-                }
+            int choice = scanner.nextInt();
+            scanner.nextLine(); // 消耗换行
+
+            Game game = null;
+            switch (choice) {
+                case 1:
+                    game = new GomokuGame();
+                    break;
+                // 尚未加入则不动，加了才解除注释
+//                case 2:
+//                    game = new NineTicTacToeGame();
+//                    break;
+//                case 3:
+//                    game = new ReversiGame();
+//                    break;
+                default:
+                    System.out.println("无效选择，默认启动五子棋。");
+                    game = new GomokuGame();
+                    break;
             }
 
-            Game game = new GomokuGame();
             // 设置玩家信息（按固定顺序存放，后续先手顺序由 chooseFirstPlayer() 决定）
             game.getPlayers().set(0, player1);
             game.getPlayers().set(1, player2);
