@@ -2,7 +2,7 @@ package com.groupproject.game.boardgames.boardgame;
 
 import com.groupproject.game.boardgames.board.GomokuBoard;
 import com.groupproject.game.boardgames.board.Board;
-import com.groupproject.game.boardgames.move.GomokuMove;
+import com.groupproject.game.boardgames.move.BoardGameMove;
 import com.groupproject.game.boardgames.move.Move;
 import com.groupproject.game.player.Player;
 
@@ -42,8 +42,8 @@ public class GomokuGame extends Game {
 
     @Override
     public boolean isValidMove(Move move) {
-        if (move instanceof GomokuMove) {
-            GomokuMove gm = (GomokuMove) move;
+        if (move instanceof BoardGameMove) {
+            BoardGameMove gm = (BoardGameMove) move;
             GomokuBoard gBoard = (GomokuBoard) board;
             return gBoard.isWithinBounds(gm.getRow(), gm.getCol())
                     && gBoard.isCellEmpty(gm.getRow(), gm.getCol());
@@ -54,7 +54,7 @@ public class GomokuGame extends Game {
     @Override
     public void makeMove(Move move) {
         if (isValidMove(move)) {
-            GomokuMove gm = (GomokuMove) move;
+            BoardGameMove gm = (BoardGameMove) move;
             int playerId = getCurrentPlayer().getPlayerId(); // 1 或 2
             ((GomokuBoard) board).placeMove(gm.getRow(), gm.getCol(), playerId);
         }
@@ -63,8 +63,8 @@ public class GomokuGame extends Game {
     @Override
     public boolean validateMove(Board board, Move move) {
         // 与 isValidMove 基本一致
-        if (move instanceof GomokuMove) {
-            GomokuMove gm = (GomokuMove) move;
+        if (move instanceof BoardGameMove) {
+            BoardGameMove gm = (BoardGameMove) move;
             GomokuBoard gBoard = (GomokuBoard) board;
             return gBoard.isWithinBounds(gm.getRow(), gm.getCol())
                     && gBoard.isCellEmpty(gm.getRow(), gm.getCol());
@@ -79,7 +79,7 @@ public class GomokuGame extends Game {
         for (int i = 0; i < gBoard.getRows(); i++) {
             for (int j = 0; j < gBoard.getCols(); j++) {
                 if (gBoard.isCellEmpty(i, j)) {
-                    moves.add(new GomokuMove(i, j));
+                    moves.add(new BoardGameMove(i, j));
                 }
             }
         }
@@ -88,9 +88,9 @@ public class GomokuGame extends Game {
 
     @Override
     public boolean checkWinCondition(Board board, Move move) {
-        if (!(move instanceof GomokuMove))
+        if (!(move instanceof BoardGameMove))
             return false;
-        GomokuMove gm = (GomokuMove) move;
+        BoardGameMove gm = (BoardGameMove) move;
         int row = gm.getRow();
         int col = gm.getCol();
         int playerId = getCurrentPlayer().getPlayerId();

@@ -1,6 +1,8 @@
 package com.groupproject.game.boardgames.boardgame;
 
+import com.groupproject.game.boardgames.board.BaseRule;
 import com.groupproject.game.boardgames.board.Board;
+import com.groupproject.game.boardgames.exceptions.NoFlipException;
 import com.groupproject.game.boardgames.move.Move;
 import com.groupproject.game.player.Player;
 
@@ -57,7 +59,7 @@ public abstract class Game {
     public abstract boolean isValidMove(Move move);
 
     // 执行一次移动操作
-    public abstract void makeMove(Move move);
+    public abstract void makeMove(Move move) throws NoFlipException;
 
     // 根据棋盘和移动再次验证该移动是否合法
     public abstract boolean validateMove(Board board, Move move);

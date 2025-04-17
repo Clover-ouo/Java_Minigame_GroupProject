@@ -5,7 +5,8 @@ import com.groupproject.game.boardgames.boardgame.GomokuGame;
 import com.groupproject.game.boardgames.boardgame.NineTicTacToeGame;
 import com.groupproject.game.boardgames.boardgame.ReversiGame;
 import com.groupproject.game.boardgames.boardgame.ReversiGame;
-import com.groupproject.game.boardgames.move.GomokuMove;
+import com.groupproject.game.boardgames.exceptions.NoFlipException;
+import com.groupproject.game.boardgames.move.BoardGameMove;
 import com.groupproject.game.player.Player;
 
 import java.io.File;
@@ -135,9 +136,13 @@ public class TerminalUI {
             }
             scanner.nextLine(); // 消耗换行
 
-            GomokuMove move = new GomokuMove(row, col);
+            BoardGameMove move = new BoardGameMove(row, col);
             if (game.isValidMove(move)) {
-                game.makeMove(move);
+                try {
+                    game.makeMove(move);
+                } catch (NoFlipException e) {
+                    throw new RuntimeException(e);
+                }
                 game.getBoard().printExternalBoard();
 
                 if (game.checkWinCondition(game.getBoard(), move)) {
@@ -220,9 +225,9 @@ public class TerminalUI {
 //                case 2:
 //                    game = new NineTicTacToeGame();
 //                    break;
-//                case 3:
-//                    game = new ReversiGame();
-//                    break;
+                case 3:
+                    game = new ReversiGame();
+                    break;
                 default:
                     System.out.println("无效选择，默认启动五子棋。");
                     game = new GomokuGame();
