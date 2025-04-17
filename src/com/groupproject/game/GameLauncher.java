@@ -1,5 +1,6 @@
 package com.groupproject.game;
 
+import com.groupproject.game.boardgames.exceptions.NoFlipException;
 import com.groupproject.game.ui.TerminalUI;
 
 import java.util.Scanner;
@@ -13,7 +14,7 @@ import java.util.Scanner;
 import java.util.Scanner;
 
 public class GameLauncher {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws NoFlipException {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Welcome to the game Platform launcher!");
         System.out.println("Please select the UI:");

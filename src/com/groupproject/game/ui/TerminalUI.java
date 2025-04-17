@@ -4,9 +4,10 @@ import com.groupproject.game.boardgames.boardgame.Game;
 import com.groupproject.game.boardgames.boardgame.GomokuGame;
 import com.groupproject.game.boardgames.boardgame.NineTicTacToeGame;
 import com.groupproject.game.boardgames.boardgame.ReversiGame;
-import com.groupproject.game.boardgames.boardgame.ReversiGame;
 import com.groupproject.game.boardgames.exceptions.NoFlipException;
 import com.groupproject.game.boardgames.move.BoardGameMove;
+import com.groupproject.game.boardgames.move.Move;
+import com.groupproject.game.boardgames.move.NineTicTacToeMove;
 import com.groupproject.game.player.Player;
 
 import java.io.File;
@@ -107,11 +108,12 @@ public class TerminalUI {
     }
 
     /**
-     * 游戏回合逻辑（以五子棋为例）。
+     * 游戏回合逻辑。
      * 返回获胜玩家的名称；如果平局返回 "平局"。
      */
-    private String playGame(Game game) {
+    private String playGame(Game game) throws NoFlipException {
         // 重置棋盘状态
+        // here can add game.initializeRound()
         game.initializeBoard();
         System.out.println("\nInitial Board State:");
         game.getBoard().printExternalBoard();
@@ -121,43 +123,89 @@ public class TerminalUI {
 
         boolean gameEnded = false;
         String winner = "Draw";
-        while (!gameEnded) {
+        while (!gameEnded) {                                       // create game.initialzeRound and put in the front of playGame()
             System.out.println("\nRound: " + game.getRound());     // 有一点点的问题：round在新一局是不会重新开始
             System.out.println("Current Player: " + game.getCurrentPlayer().getName());
-            System.out.print("Please enter your drop position (row column, example: 7 7): ");
-            int row = -1, col = -1;
-            try {
-                row = Integer.parseInt(scanner.next());
-                col = Integer.parseInt(scanner.next());
-            } catch (NumberFormatException e) {
-                System.out.println("The input format is incorrect. Please enter two integers.");
-                scanner.nextLine(); // 清空行输入
-                continue;
-            }
-            scanner.nextLine(); // 消耗换行
 
-            BoardGameMove move = new BoardGameMove(row, col);
-            if (game.isValidMove(move)) {
-                try {
-                    game.makeMove(move);
-                } catch (NoFlipException e) {
-                    throw new RuntimeException(e);
-                }
-                game.getBoard().printExternalBoard();
-
-                if (game.checkWinCondition(game.getBoard(), move)) {
-                    winner = game.getCurrentPlayer().getName();
-                    System.out.println(winner + " Win!");
-                    game.updateScore(game.getCurrentPlayer(), 1);
-                    gameEnded = true;
-                } else if (game.checkDrawCondition(game.getBoard())) {
-                    System.out.println("Draw!");
-                    gameEnded = true;
+            if (game instanceof NineTicTacToeGame) {
+                NineTicTacToeGame ntttGame = (NineTicTacToeGame) game;
+                if (ntttGame.getNextGlobalRow() == -1 && ntttGame.getNextGlobalCol() == -1) {
+                    System.out.println("You can place in any valid small board.");
                 } else {
-                    game.switchRound();
+                    System.out.println("You must place in small board at global position: " +
+                            ntttGame.getNextGlobalRow() + ", " + ntttGame.getNextGlobalCol());
+                }
+                System.out.print("Please enter your move (globalRow globalCol localRow localCol, example: 1 1 0 0): ");
+                int globalRow = -1, globalCol = -1, localRow = -1, localCol = -1;
+                try {
+                    globalRow = Integer.parseInt(scanner.next());
+                    globalCol = Integer.parseInt(scanner.next());
+                    localRow = Integer.parseInt(scanner.next());
+                    localCol = Integer.parseInt(scanner.next());
+                } catch (NumberFormatException e) {
+                    System.out.println("The input format is incorrect. Please enter four integers.");
+                    scanner.nextLine(); // 清空行输入
+                    continue;
+                }
+                scanner.nextLine(); // 消耗换行
+
+                Move move = new NineTicTacToeMove(globalRow, globalCol, localRow, localCol);
+                if (game.isValidMove(move)) {
+                    game.makeMove(move);
+                    game.getBoard().printExternalBoard();
+
+                    if (game.checkWinCondition(game.getBoard(), move)) {
+                        winner = game.getCurrentPlayer().getName();
+                        System.out.println(winner + " Win!");
+                        game.updateScore(game.getCurrentPlayer(), 1);
+                        gameEnded = true;
+                    } else if (game.checkDrawCondition(game.getBoard())) {
+                        System.out.println("Draw!");
+                        gameEnded = true;
+                    } else {
+                        game.switchRound();
+                    }
+                } else {
+                    System.out.println("Invalid move, please try again.");
                 }
             } else {
-                System.out.println("Invalid field, please Re-enter.");
+                System.out.print("Please enter your drop position (row column, example: 7 7): ");
+                int row = -1, col = -1;
+                try {
+                    row = Integer.parseInt(scanner.next());
+                    col = Integer.parseInt(scanner.next());
+                } catch (NumberFormatException e) {
+                    System.out.println("The input format is incorrect. Please enter two integers.");
+                    scanner.nextLine(); // 清空行输入
+                    continue;
+                }
+                scanner.nextLine(); // 消耗换行
+
+                Move move;
+                if (game instanceof GomokuGame) {
+                    move = new BoardGameMove(row, col);
+                } else {
+                    move = new BoardGameMove(row, col);
+                }
+
+                if (game.isValidMove(move)) {
+                    game.makeMove(move);
+                    game.getBoard().printExternalBoard();
+
+                    if (game.checkWinCondition(game.getBoard(), move)) {
+                        winner = game.getCurrentPlayer().getName();
+                        System.out.println(winner + " Win!");
+                        game.updateScore(game.getCurrentPlayer(), 1);
+                        gameEnded = true;
+                    } else if (game.checkDrawCondition(game.getBoard())) {
+                        System.out.println("Draw!");
+                        gameEnded = true;
+                    } else {
+                        game.switchRound();
+                    }
+                } else {
+                    System.out.println("Invalid field, please Re-enter.");
+                }
             }
         }
         return winner;
@@ -187,7 +235,7 @@ public class TerminalUI {
     /**
      * 运行终端界面的整体流程
      */
-    public void run() {
+    public void run() throws NoFlipException {
         System.out.println("Welcome to the Terminal UI game interface!");
         // 获取玩家名称并加载记录
         System.out.print("Please enter the Name of Player 1: ");
@@ -221,10 +269,9 @@ public class TerminalUI {
                 case 1:
                     game = new GomokuGame();
                     break;
-                // 尚未加入则不动，加了才解除注释
-//                case 2:
-//                    game = new NineTicTacToeGame();
-//                    break;
+                case 2:
+                    game = new NineTicTacToeGame();
+                    break;
                 case 3:
                     game = new ReversiGame();
                     break;
