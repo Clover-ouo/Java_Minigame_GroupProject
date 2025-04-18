@@ -12,70 +12,70 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * GameUI 为图形界面的实现类。
- * 包含所有游戏界面的入口
+ * GameUI is the implementation class for the graphical interface.
+ * Contains entry points for all game interfaces
  */
 public class GameUI {
-    // 游戏界面相关常量
+    // Game interface related constants
     private static final int WINDOW_WIDTH = 800;
     private static final int WINDOW_HEIGHT = 600;
-    private static final String GAME_TITLE = "棋盘游戏平台";
+    private static final String GAME_TITLE = "Board Games";
     
-    // 文件夹路径
+    // Folder path
     private final String recordsFolder = "records";
     
-    // 主窗口
+    // Main window
     private JFrame mainFrame;
     
-    // 当前玩家信息
+    // Current player information
     private String player1Name;
     private String player2Name;
     private int player1Score;
     private int player2Score;
     
-    // 背景图片
+    // Background image
     private Image backgroundImage;
     
     /**
-     * 构造函数，初始化UI
+     * Constructor, initialize UI
      */
     public GameUI() {
-        // 检查记录文件夹是否存在，不存在则创建
+        // Check if records folder exists, create if not
         File folder = new File(recordsFolder);
         if (!folder.exists()) {
             folder.mkdir();
         }
         
-        // 准备资源目录
+        // Prepare resource directory
         ImageResourceManager.prepareResourceDirectory();
         
-        // 加载或创建背景图
+        // Load or create background image
         String backgroundFileName = ImageResourceManager.createDefaultBackground();
         backgroundImage = ImageResourceManager.loadImage(backgroundFileName);
         
-        // 初始化主窗口
+        // Initialize main window
         initMainFrame();
         
-        // 显示开始界面
+        // Show start screen
         showStartScreen();
     }
     
     /**
-     * 初始化主窗口
+     * Initialize main window
      */
     private void initMainFrame() {
         mainFrame = new JFrame(GAME_TITLE);
         mainFrame.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         mainFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        mainFrame.setLocationRelativeTo(null); // 窗口居中
-        mainFrame.setResizable(false); // 固定窗口大小
+        mainFrame.setLocationRelativeTo(null); // Center window
+        mainFrame.setResizable(false); // Fixed window size
         
-        // 设置全局字体
+        // Set global font
         setUIFont(new Font("微软雅黑", Font.PLAIN, 14));
     }
     
     /**
-     * 设置全局字体
+     * Set global font
      */
     private void setUIFont(Font font) {
         UIManager.put("Button.font", font);
@@ -91,18 +91,18 @@ public class GameUI {
     }
     
     /**
-     * 显示开始界面
+     * Show start screen
      */
     private void showStartScreen() {
-        // 清空主窗口内容
+        // Clear main window content
         mainFrame.getContentPane().removeAll();
         
-        // 创建开始界面面板
+        // Create start screen panel
         JPanel startPanel = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // 绘制背景图
+                // Draw background image
                 if (backgroundImage != null) {
                     g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
                 }
@@ -110,17 +110,17 @@ public class GameUI {
         };
         startPanel.setOpaque(false);
         
-        // 创建游戏Logo
+        // Create game logo
         BufferedImage logoImage = ImageResourceManager.createGameLogo(GAME_TITLE, 400, 120);
         JLabel logoLabel = new JLabel(new ImageIcon(logoImage));
         logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         
-        // 标题面板
+        // Title panel
         JPanel titlePanel = new JPanel();
         titlePanel.setOpaque(false);
         titlePanel.add(logoLabel);
         
-        // 按钮面板
+        // Button panel
         JPanel buttonContentPanel = new JPanel();
         BoxLayout boxLayout = new BoxLayout(buttonContentPanel, BoxLayout.Y_AXIS);
         buttonContentPanel.setLayout(boxLayout);
@@ -131,58 +131,66 @@ public class GameUI {
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(50, 100, 50, 100));
         buttonPanel.add(buttonContentPanel, BorderLayout.CENTER);
         
-        JButton startButton = UIEffectsUtil.createCartoonButton("开始游戏", 200, 50, UIEffectsUtil.PRIMARY_COLOR);
-        JButton exitButton = UIEffectsUtil.createCartoonButton("退出游戏", 200, 50, UIEffectsUtil.SECONDARY_COLOR);
+        JButton startButton = UIEffectsUtil.createCartoonButton("Start Game", 200, 50, UIEffectsUtil.PRIMARY_COLOR);
+        JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 200, 50, UIEffectsUtil.SECONDARY_COLOR);
         
-        // 添加按钮动画效果
+        // Add return button
+        JButton returnButton = UIEffectsUtil.createCartoonButton("Return", 200, 50, new Color(120, 120, 120));
+        
+        // Add button animation effect
         AnimationManager.addButtonClickAnimation(startButton);
         AnimationManager.addButtonClickAnimation(exitButton);
+        AnimationManager.addButtonClickAnimation(returnButton);
         
         startButton.addActionListener(e -> showPlayerNameInput());
         exitButton.addActionListener(e -> System.exit(0));
+        returnButton.addActionListener(e -> returnToMainMenu());
         
-        // 确保按钮居中
+        // Ensure buttons are centered
         startButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         exitButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        returnButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         
         buttonContentPanel.add(Box.createVerticalGlue());
         buttonContentPanel.add(startButton);
         buttonContentPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        buttonContentPanel.add(returnButton);
+        buttonContentPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         buttonContentPanel.add(exitButton);
         buttonContentPanel.add(Box.createVerticalGlue());
         
-        // 居中按钮面板
+        // Center button panel
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.setOpaque(false);
         centerPanel.add(buttonPanel);
         
-        // 添加到主面板
+        // Add to main panel
         startPanel.add(titlePanel, BorderLayout.NORTH);
         startPanel.add(centerPanel, BorderLayout.CENTER);
         
-        // 设置主窗口内容并显示
+        // Set main window content and show
         mainFrame.getContentPane().add(startPanel);
         mainFrame.revalidate();
         mainFrame.repaint();
         mainFrame.setVisible(true);
         
-        // 添加动画效果
+        // Add animation effect
         AnimationManager.addBounceAnimation(logoLabel, 20, 1000);
     }
     
     /**
-     * 显示玩家姓名输入界面
+     * Show player name input screen
      */
     private void showPlayerNameInput() {
-        // 清空主窗口内容
+        // Clear main window content
         mainFrame.getContentPane().removeAll();
         
-        // 创建背景面板
+        // Create background panel
         JPanel backgroundPanel = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // 绘制背景图
+                // Draw background image
                 if (backgroundImage != null) {
                     g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
                 }
@@ -190,7 +198,7 @@ public class GameUI {
         };
         backgroundPanel.setOpaque(false);
         
-        // 创建玩家姓名输入面板
+        // Create player name input panel
         JPanel playerNameContentPanel = new JPanel();
         BoxLayout boxLayout = new BoxLayout(playerNameContentPanel, BoxLayout.Y_AXIS);
         playerNameContentPanel.setLayout(boxLayout);
@@ -201,29 +209,29 @@ public class GameUI {
         playerNamePanel.setBorder(BorderFactory.createEmptyBorder(30, 50, 30, 50));
         playerNamePanel.add(playerNameContentPanel, BorderLayout.CENTER);
         
-        // 标题
-        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("请输入玩家姓名", 
+        // Title
+        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("Please enter player name", 
                 new Font("微软雅黑", Font.BOLD, 30), UIEffectsUtil.PRIMARY_COLOR);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 30, 0));
         
-        // 玩家1输入区域
+        // Player 1 input area
         JPanel player1Panel = new JPanel();
         player1Panel.setLayout(new FlowLayout(FlowLayout.CENTER));
         player1Panel.setOpaque(false);
         player1Panel.setMaximumSize(new Dimension(WINDOW_WIDTH, 70));
         
-        // 生成随机头像
-        BufferedImage avatar1 = ImageResourceManager.createCartoonAvatar(50, "玩家1".hashCode());
+        // Generate random avatar
+        BufferedImage avatar1 = ImageResourceManager.createCartoonAvatar(50, "Player1".hashCode());
         JLabel avatar1Label = new JLabel(new ImageIcon(avatar1));
         
-        JLabel player1Label = new JLabel("玩家1: ");
+        JLabel player1Label = new JLabel("Player1: ");
         player1Label.setFont(new Font("微软雅黑", Font.BOLD, 20));
         player1Label.setForeground(UIEffectsUtil.PRIMARY_COLOR);
         
         JTextField player1Field = new JTextField(15);
         player1Field.setFont(new Font("微软雅黑", Font.PLAIN, 18));
-        player1Field.setText("玩家1"); // 默认名称
+        player1Field.setText("Player1"); // Default name
         player1Field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UIEffectsUtil.PRIMARY_COLOR, 2, true),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
@@ -232,23 +240,23 @@ public class GameUI {
         player1Panel.add(player1Label);
         player1Panel.add(player1Field);
         
-        // 玩家2输入区域
+        // Player 2 input area
         JPanel player2Panel = new JPanel();
         player2Panel.setLayout(new FlowLayout(FlowLayout.CENTER));
         player2Panel.setOpaque(false);
         player2Panel.setMaximumSize(new Dimension(WINDOW_WIDTH, 70));
         
-        // 生成随机头像
-        BufferedImage avatar2 = ImageResourceManager.createCartoonAvatar(50, "玩家2".hashCode());
+        // Generate random avatar
+        BufferedImage avatar2 = ImageResourceManager.createCartoonAvatar(50, "Player2".hashCode());
         JLabel avatar2Label = new JLabel(new ImageIcon(avatar2));
         
-        JLabel player2Label = new JLabel("玩家2: ");
+        JLabel player2Label = new JLabel("Player2: ");
         player2Label.setFont(new Font("微软雅黑", Font.BOLD, 20));
         player2Label.setForeground(UIEffectsUtil.SECONDARY_COLOR);
         
         JTextField player2Field = new JTextField(15);
         player2Field.setFont(new Font("微软雅黑", Font.PLAIN, 18));
-        player2Field.setText("玩家2"); // 默认名称
+        player2Field.setText("Player2"); // Default name
         player2Field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UIEffectsUtil.SECONDARY_COLOR, 2, true),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
@@ -257,7 +265,7 @@ public class GameUI {
         player2Panel.add(player2Label);
         player2Panel.add(player2Field);
         
-        // 实时更新头像
+        // Real-time update avatar
         player1Field.addCaretListener(e -> {
             String name = player1Field.getText().trim();
             if (!name.isEmpty()) {
@@ -274,18 +282,20 @@ public class GameUI {
             }
         });
         
-        // 按钮区域
+        // Button area
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.setOpaque(false);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
         
-        JButton confirmButton = UIEffectsUtil.createCartoonButton("确认", 150, 50, UIEffectsUtil.PRIMARY_COLOR);
-        JButton backButton = UIEffectsUtil.createCartoonButton("返回", 150, 50, UIEffectsUtil.SECONDARY_COLOR);
+        JButton confirmButton = UIEffectsUtil.createCartoonButton("Confirm", 150, 50, UIEffectsUtil.PRIMARY_COLOR);
+        JButton backButton = UIEffectsUtil.createCartoonButton("Return", 150, 50, UIEffectsUtil.SECONDARY_COLOR);
+        JButton returnMainButton = UIEffectsUtil.createCartoonButton("Return Main Menu", 150, 50, new Color(120, 120, 120));
         
-        // 添加按钮动画效果
+        // Add button animation effect
         AnimationManager.addButtonClickAnimation(confirmButton);
         AnimationManager.addButtonClickAnimation(backButton);
+        AnimationManager.addButtonClickAnimation(returnMainButton);
         
         confirmButton.addActionListener(new ActionListener() {
             @Override
@@ -293,55 +303,58 @@ public class GameUI {
                 player1Name = player1Field.getText().trim();
                 player2Name = player2Field.getText().trim();
                 
-                // 检查名称是否为空
+                // Check if name is empty
                 if (player1Name.isEmpty() || player2Name.isEmpty()) {
                     JOptionPane.showMessageDialog(mainFrame, 
-                            "玩家姓名不能为空", 
-                            "输入错误", 
+                            "Player name cannot be empty", 
+                            "Input Error", 
                             JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 
-                // 加载玩家历史得分
+                // Load player history score
                 loadPlayerScores();
                 
-                // 进入游戏选择界面
+                // Enter game selection screen
                 showGameSelection();
             }
         });
         
         backButton.addActionListener(e -> showStartScreen());
+        returnMainButton.addActionListener(e -> returnToMainMenu());
         
         buttonPanel.add(confirmButton);
         buttonPanel.add(Box.createRigidArea(new Dimension(20, 0)));
         buttonPanel.add(backButton);
+        buttonPanel.add(Box.createRigidArea(new Dimension(20, 0)));
+        buttonPanel.add(returnMainButton);
         
-        // 组装面板
+        // Assemble panel
         playerNameContentPanel.add(titleLabel);
         playerNameContentPanel.add(player1Panel);
         playerNameContentPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         playerNameContentPanel.add(player2Panel);
         playerNameContentPanel.add(buttonPanel);
         
-        // 居中输入面板
+        // Center input panel
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.setOpaque(false);
         centerPanel.add(playerNamePanel);
         
-        // 添加到背景面板
+        // Add to background panel
         backgroundPanel.add(centerPanel, BorderLayout.CENTER);
         
-        // 设置主窗口内容并显示
+        // Set main window content and show
         mainFrame.getContentPane().add(backgroundPanel);
         mainFrame.revalidate();
         mainFrame.repaint();
         
-        // 添加动画效果
+        // Add animation effect
         AnimationManager.addBounceAnimation(playerNamePanel, 10, 800);
     }
     
     /**
-     * 加载玩家的历史得分
+     * Load player history score
      */
     private void loadPlayerScores() {
         player1Score = loadPlayerRecord(player1Name);
@@ -349,7 +362,7 @@ public class GameUI {
     }
     
     /**
-     * 读取指定玩家名称的记录
+     * Read specified player name record
      */
     private int loadPlayerRecord(String playerName) {
         File file = new File(recordsFolder + File.separator + playerName + ".txt");
@@ -363,7 +376,7 @@ public class GameUI {
                 }
                 fileScanner.close();
             } else {
-                // 如果文件不存在，创建新文件并写入初始分数0
+                // If file does not exist, create new file and write initial score 0
                 java.io.PrintWriter writer = new java.io.PrintWriter(file);
                 writer.println("0");
                 writer.close();
@@ -376,7 +389,7 @@ public class GameUI {
     }
     
     /**
-     * 保存玩家得分
+     * Save player score
      */
     private void savePlayerRecord(String playerName, int score) {
         File file = new File(recordsFolder + File.separator + playerName + ".txt");
@@ -391,18 +404,18 @@ public class GameUI {
     }
     
     /**
-     * 显示游戏选择界面
+     * Show game selection screen
      */
     public void showGameSelection() {
-        // 清空主窗口内容
+        // Clear main window content
         mainFrame.getContentPane().removeAll();
         
-        // 创建背景面板
+        // Create background panel
         JPanel backgroundPanel = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // 绘制背景图
+                // Draw background image
                 if (backgroundImage != null) {
                     g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
                 }
@@ -410,19 +423,19 @@ public class GameUI {
         };
         backgroundPanel.setOpaque(false);
         
-        // 创建标题面板
+        // Create title panel
         JPanel titlePanel = new JPanel();
         titlePanel.setOpaque(false);
-        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("选择游戏", 
+        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("Select Game", 
                 new Font("微软雅黑", Font.BOLD, 36), UIEffectsUtil.PRIMARY_COLOR);
         titlePanel.add(titleLabel);
         
-        // 玩家信息面板
+        // Player information panel
         JPanel playerInfoPanel = UIEffectsUtil.createCartoonPanel(new GridLayout(1, 2, 20, 0), 
                 new Color(255, 255, 255, 200));
         playerInfoPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
-        // 玩家1信息
+        // Player 1 information
         JPanel player1InfoPanel = new JPanel();
         player1InfoPanel.setOpaque(false);
         player1InfoPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
@@ -434,7 +447,7 @@ public class GameUI {
         player1NameLabel.setFont(new Font("微软雅黑", Font.BOLD, 16));
         player1NameLabel.setForeground(UIEffectsUtil.PRIMARY_COLOR);
         
-        JLabel player1ScoreLabel = new JLabel("得分: " + player1Score);
+        JLabel player1ScoreLabel = new JLabel("Score: " + player1Score);
         player1ScoreLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
         
         player1InfoPanel.add(avatar1Label);
@@ -442,12 +455,12 @@ public class GameUI {
         player1InfoPanel.add(Box.createHorizontalStrut(10));
         player1InfoPanel.add(player1ScoreLabel);
         
-        // 玩家2信息
+        // Player 2 information
         JPanel player2InfoPanel = new JPanel();
         player2InfoPanel.setOpaque(false);
         player2InfoPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
         
-        JLabel player2ScoreLabel = new JLabel("得分: " + player2Score);
+        JLabel player2ScoreLabel = new JLabel("Score: " + player2Score);
         player2ScoreLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
         
         JLabel player2NameLabel = new JLabel(player2Name);
@@ -465,59 +478,71 @@ public class GameUI {
         playerInfoPanel.add(player1InfoPanel);
         playerInfoPanel.add(player2InfoPanel);
         
-        // 游戏选择卡片面板
+        // Game selection card panel
         JPanel gameCardsPanel = new JPanel(new GridLayout(1, 3, 20, 0));
         gameCardsPanel.setOpaque(false);
         gameCardsPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
         
-        // 五子棋游戏卡片
-        JPanel gomokuCard = createGameCard("五子棋", "双方轮流下棋，先将五个棋子连成一线者获胜", 
+        // Gomoku game card
+        JPanel gomokuCard = createGameCard("Gomoku", "Players take turns placing stones on the board, the first to get five in a row wins", 
                 new Color(66, 135, 245, 220));
         gomokuCard.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                startGame(1); // 开始五子棋游戏
+                startGame(1); // Start Gomoku game
             }
         });
         
-        // 井字棋游戏卡片
-        JPanel tictactoeCard = createGameCard("九宫格井字棋", "在3x3的格子中放置棋子，三个连成一线者获胜", 
-                new Color(255, 107, 107, 220));
-        tictactoeCard.addMouseListener(new java.awt.event.MouseAdapter() {
+        // Tic-Tac-Toe game card
+        JPanel ticTacToeCard = createGameCard("Tic-Tac-Toe", "Place stones in a 3x3 grid, the first to get three in a row wins", 
+                new Color(255, 99, 99, 220));
+        ticTacToeCard.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                startGame(2); // 开始井字棋游戏
+                startGame(2); // Start Tic-Tac-Toe game
             }
         });
         
-        // 黑白棋游戏卡片
-        JPanel reversiCard = createGameCard("黑白棋", "通过夹击对方棋子使其翻转为己方颜色，棋子多者获胜", 
-                new Color(95, 201, 74, 220));
+        // Reversi game card
+        JPanel reversiCard = createGameCard("Reversi", "Flip opponent stones to your color by surrounding them, the player with more stones wins", 
+                new Color(46, 139, 87, 220));
         reversiCard.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                startGame(3); // 开始黑白棋游戏
+                startGame(3); // Start Reversi game
             }
         });
         
         gameCardsPanel.add(gomokuCard);
-        gameCardsPanel.add(tictactoeCard);
+        gameCardsPanel.add(ticTacToeCard);
         gameCardsPanel.add(reversiCard);
         
-        // 添加到主面板
-        backgroundPanel.add(titlePanel, BorderLayout.NORTH);
-        backgroundPanel.add(gameCardsPanel, BorderLayout.CENTER);
-        backgroundPanel.add(playerInfoPanel, BorderLayout.SOUTH);
+        // Add return button
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        buttonPanel.setOpaque(false);
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         
-        // 设置主窗口内容并显示
+        JButton backButton = UIEffectsUtil.createCartoonButton("Return", 150, 40, UIEffectsUtil.SECONDARY_COLOR);
+        backButton.addActionListener(e -> returnToMainMenu());
+        AnimationManager.addButtonClickAnimation(backButton);
+        
+        buttonPanel.add(backButton);
+        
+        // Assemble main panel
+        backgroundPanel.add(titlePanel, BorderLayout.NORTH);
+        backgroundPanel.add(playerInfoPanel, BorderLayout.NORTH);
+        backgroundPanel.add(gameCardsPanel, BorderLayout.CENTER);
+        backgroundPanel.add(buttonPanel, BorderLayout.SOUTH);
+        
+        // Set main window content and show
         mainFrame.getContentPane().add(backgroundPanel);
         mainFrame.revalidate();
         mainFrame.repaint();
         
-        // 添加动画效果
+        // Add animation effect
         AnimationManager.addBounceAnimation(titleLabel, 15, 800);
         
-        // 为游戏卡片添加动画效果
+        // Add animation effect to game cards
         Timer timer = new Timer(200, null);
         final int[] cardIndex = {0};
         
@@ -535,7 +560,21 @@ public class GameUI {
     }
     
     /**
-     * 创建游戏卡片
+     * Return main menu selection screen
+     */
+    private void returnToMainMenu() {
+        // Close current window
+        mainFrame.setVisible(false);
+        
+        // Create and show main menu UI
+        SwingUtilities.invokeLater(() -> {
+            com.groupproject.game.ui.MainMenuUI mainMenu = new com.groupproject.game.ui.MainMenuUI();
+            mainMenu.run();
+        });
+    }
+    
+    /**
+     * Create game card
      */
     private JPanel createGameCard(String gameName, String description, Color backgroundColor) {
         JPanel cardPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), backgroundColor);
@@ -543,12 +582,12 @@ public class GameUI {
         cardPanel.setPreferredSize(new Dimension(200, 300));
         cardPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
-        // 游戏标题
+        // Game title
         JLabel gameNameLabel = UIEffectsUtil.createCartoonTitle(gameName, 
                 new Font("微软雅黑", Font.BOLD, 22), Color.WHITE);
         gameNameLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
         
-        // 游戏图标（可以根据游戏类型生成不同的图标）
+        // Game icon (can generate different icons based on game type)
         JPanel iconPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -556,28 +595,28 @@ public class GameUI {
                 Graphics2D g2d = (Graphics2D) g;
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 
-                // 根据游戏类型绘制不同的样式
-                if (gameName.contains("五子棋")) {
-                    // 绘制五子棋图标
+                // Draw different styles based on game type
+                if (gameName.contains("Gomoku")) {
+                    // Draw Gomoku icon
                     g2d.setColor(UIEffectsUtil.BOARD_COLOR);
                     g2d.fillRect(10, 10, getWidth() - 20, getHeight() - 20);
                     
-                    // 绘制棋盘网格
+                    // Draw board grid
                     UIEffectsUtil.drawCartoonGrid(g2d, 20, 20, 20, 5, 5);
                     
-                    // 绘制几个示例棋子
+                    // Draw a few example stones
                     UIEffectsUtil.draw3DStone(g2d, 40, 40, 8, Color.BLACK);
                     UIEffectsUtil.draw3DStone(g2d, 60, 60, 8, Color.BLACK);
                     UIEffectsUtil.draw3DStone(g2d, 80, 80, 8, Color.BLACK);
                     UIEffectsUtil.draw3DStone(g2d, 100, 100, 8, Color.BLACK);
                     UIEffectsUtil.draw3DStone(g2d, 60, 40, 8, Color.WHITE);
                     UIEffectsUtil.draw3DStone(g2d, 80, 40, 8, Color.WHITE);
-                } else if (gameName.contains("井字棋")) {
-                    // 绘制井字棋图标
+                } else if (gameName.contains("Tic-Tac-Toe")) {
+                    // Draw Tic-Tac-Toe icon
                     g2d.setColor(UIEffectsUtil.BOARD_COLOR);
                     g2d.fillRect(10, 10, getWidth() - 20, getHeight() - 20);
                     
-                    // 绘制棋盘网格
+                    // Draw board grid
                     g2d.setColor(UIEffectsUtil.BOARD_GRID_COLOR);
                     g2d.setStroke(new BasicStroke(3f));
                     
@@ -588,7 +627,7 @@ public class GameUI {
                         g2d.drawLine(20, pos, getWidth() - 20, pos);
                     }
                     
-                    // 绘制X和O
+                    // Draw X and O
                     g2d.setColor(Color.BLACK);
                     g2d.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                     g2d.drawLine(35, 35, 65, 65);
@@ -599,15 +638,15 @@ public class GameUI {
                     
                     g2d.setColor(Color.BLACK);
                     g2d.drawOval(35, 95, 30, 30);
-                } else if (gameName.contains("黑白棋")) {
-                    // 绘制黑白棋图标
+                } else if (gameName.contains("Reversi")) {
+                    // Draw Reversi icon
                     g2d.setColor(UIEffectsUtil.BOARD_COLOR);
                     g2d.fillRect(10, 10, getWidth() - 20, getHeight() - 20);
                     
-                    // 绘制棋盘网格
+                    // Draw board grid
                     UIEffectsUtil.drawCartoonGrid(g2d, 20, 20, 20, 6, 6);
                     
-                    // 绘制部分棋子
+                    // Draw partial stones
                     UIEffectsUtil.draw3DStone(g2d, 40, 60, 8, Color.BLACK);
                     UIEffectsUtil.draw3DStone(g2d, 60, 60, 8, Color.WHITE);
                     UIEffectsUtil.draw3DStone(g2d, 80, 60, 8, Color.BLACK);
@@ -620,19 +659,19 @@ public class GameUI {
         iconPanel.setPreferredSize(new Dimension(150, 150));
         iconPanel.setOpaque(false);
         
-        // 游戏描述
+        // Game description
         JLabel descriptionLabel = new JLabel("<html><body style='width: 150px; text-align: center;'>" 
                 + description + "</body></html>", JLabel.CENTER);
         descriptionLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
         descriptionLabel.setForeground(Color.WHITE);
         
-        // "开始游戏"提示
-        JLabel startLabel = new JLabel("点击开始游戏", JLabel.CENTER);
+        // "Start Game" prompt
+        JLabel startLabel = new JLabel("Click to start game", JLabel.CENTER);
         startLabel.setFont(new Font("微软雅黑", Font.BOLD, 14));
         startLabel.setForeground(new Color(255, 255, 255, 200));
         startLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
         
-        // 添加组件到卡片
+        // Add components to card
         cardPanel.add(gameNameLabel, BorderLayout.NORTH);
         cardPanel.add(iconPanel, BorderLayout.CENTER);
         
@@ -647,28 +686,28 @@ public class GameUI {
     }
     
     /**
-     * 启动游戏
-     * @param gameType 游戏类型：1-五子棋，2-九宫格井字棋，3-黑白棋
+     * Start game
+     * @param gameType Game type: 1-Gomoku, 2-Tic-Tac-Toe, 3-Reversi
      */
     private void startGame(int gameType) {
-        // 记录游戏开始
-        String gameRecord = "游戏开始: ";
+        // Record game start
+        String gameRecord = "Game start: ";
         switch (gameType) {
             case 1:
-                gameRecord += "五子棋 - ";
+                gameRecord += "Gomoku - ";
                 break;
             case 2:
-                gameRecord += "九宫格井字棋 - ";
+                gameRecord += "Tic-Tac-Toe - ";
                 break;
             case 3:
-                gameRecord += "黑白棋 - ";
+                gameRecord += "Reversi - ";
                 break;
         }
         gameRecord += player1Name + " vs " + player2Name;
         
         appendGameRecord(gameRecord);
         
-        // 启动相应游戏
+        // Start corresponding game
         switch (gameType) {
             case 1:
                 startGomokuGame();
@@ -683,7 +722,7 @@ public class GameUI {
     }
     
     /**
-     * 启动五子棋游戏
+     * Start Gomoku game
      */
     private void startGomokuGame() {
         GomokuUI gomokuUI = new GomokuUI(mainFrame, player1Name, player2Name, 
@@ -692,7 +731,7 @@ public class GameUI {
     }
     
     /**
-     * 启动九宫格井字棋游戏
+     * Start Tic-Tac-Toe game
      */
     private void startNineTicTacToeGame() {
         NineTicTacToeUI nineTicTacToeUI = new NineTicTacToeUI(mainFrame, player1Name, player2Name, 
@@ -701,7 +740,7 @@ public class GameUI {
     }
     
     /**
-     * 启动黑白棋游戏
+     * Start Reversi game
      */
     private void startReversiGame() {
         ReversiUI reversiUI = new ReversiUI(mainFrame, player1Name, player2Name, 
@@ -710,58 +749,58 @@ public class GameUI {
     }
     
     /**
-     * 显示游戏结束的分数板
-     * @param winner 获胜者：0-平局，1-玩家1获胜，2-玩家2获胜
-     * @param gameType 游戏类型：1-五子棋，2-九宫格井字棋，3-黑白棋
+     * Show game end score board
+     * @param winner Winner: 0-Draw, 1-Player1 wins, 2-Player2 wins
+     * @param gameType Game type: 1-Gomoku, 2-Tic-Tac-Toe, 3-Reversi
      */
     public void showScoreBoard(int winner, int gameType) {
-        // 更新玩家分数
+        // Update player scores
         if (winner == 1) {
-            player1Score += 2; // 获胜加2分
+            player1Score += 2; // Win adds 2 points
             savePlayerRecord(player1Name, player1Score);
         } else if (winner == 2) {
-            player2Score += 2; // 获胜加2分
+            player2Score += 2; // Win adds 2 points
             savePlayerRecord(player2Name, player2Score);
         } else {
-            player1Score += 1; // 平局各加1分
+            player1Score += 1; // Draw adds 1 point each
             player2Score += 1;
             savePlayerRecord(player1Name, player1Score);
             savePlayerRecord(player2Name, player2Score);
         }
         
-        // 记录游戏结果
-        String gameResult = "游戏结束: ";
+        // Record game result
+        String gameResult = "Game end: ";
         switch (gameType) {
             case 1:
-                gameResult += "五子棋 - ";
+                gameResult += "Gomoku - ";
                 break;
             case 2:
-                gameResult += "九宫格井字棋 - ";
+                gameResult += "Tic-Tac-Toe - ";
                 break;
             case 3:
-                gameResult += "黑白棋 - ";
+                gameResult += "Reversi - ";
                 break;
         }
         
         if (winner == 0) {
-            gameResult += "平局";
+            gameResult += "Draw";
         } else if (winner == 1) {
-            gameResult += player1Name + " 获胜";
+            gameResult += player1Name + " wins";
         } else {
-            gameResult += player2Name + " 获胜";
+            gameResult += player2Name + " wins";
         }
         
         appendGameRecord(gameResult);
         
-        // 清空主窗口内容
+        // Clear main window content
         mainFrame.getContentPane().removeAll();
         
-        // 创建背景面板
+        // Create background panel
         JPanel backgroundPanel = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // 绘制背景图
+                // Draw background image
                 if (backgroundImage != null) {
                     g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
                 }
@@ -769,23 +808,23 @@ public class GameUI {
         };
         backgroundPanel.setOpaque(false);
         
-        // 创建结果面板
+        // Create result panel
         JPanel resultPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), 
                 new Color(255, 255, 255, 220));
         resultPanel.setBorder(BorderFactory.createEmptyBorder(30, 50, 30, 50));
         
-        // 游戏结果标题
+        // Game result title
         String titleText;
         Color titleColor;
         
         if (winner == 0) {
-            titleText = "游戏平局";
+            titleText = "Game Draw";
             titleColor = new Color(150, 150, 150);
         } else if (winner == 1) {
-            titleText = player1Name + " 获胜！";
+            titleText = player1Name + " wins!";
             titleColor = UIEffectsUtil.PRIMARY_COLOR;
         } else {
-            titleText = player2Name + " 获胜！";
+            titleText = player2Name + " wins!";
             titleColor = UIEffectsUtil.SECONDARY_COLOR;
         }
         
@@ -794,14 +833,14 @@ public class GameUI {
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 30, 0));
         
-        // 玩家得分面板
+        // Player scores panel
         JPanel scoresPanel = new JPanel(new GridLayout(1, 2, 30, 0));
         scoresPanel.setOpaque(false);
         
         JPanel player1ScorePanel = createPlayerScorePanel(player1Name, player1Score);
         JPanel player2ScorePanel = createPlayerScorePanel(player2Name, player2Score);
         
-        // 高亮获胜者
+        // Highlight winner
         if (winner == 1) {
             player1ScorePanel.setBorder(BorderFactory.createLineBorder(UIEffectsUtil.PRIMARY_COLOR, 3, true));
         } else if (winner == 2) {
@@ -811,17 +850,17 @@ public class GameUI {
         scoresPanel.add(player1ScorePanel);
         scoresPanel.add(player2ScorePanel);
         
-        // 游戏图标
+        // Game icon
         String gameIcon = "";
         switch (gameType) {
             case 1:
-                gameIcon = "五子棋";
+                gameIcon = "Gomoku";
                 break;
             case 2:
-                gameIcon = "九宫格井字棋";
+                gameIcon = "Tic-Tac-Toe";
                 break;
             case 3:
-                gameIcon = "黑白棋";
+                gameIcon = "Reversi";
                 break;
         }
         
@@ -833,20 +872,20 @@ public class GameUI {
         gameTypeLabel.setForeground(new Color(80, 80, 80));
         iconPanel.add(gameTypeLabel);
         
-        // 按钮面板
+        // Button panel
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.setOpaque(false);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
         
-        JButton playAgainButton = UIEffectsUtil.createCartoonButton("再玩一次", 150, 50, 
+        JButton playAgainButton = UIEffectsUtil.createCartoonButton("Play Again", 150, 50, 
                 UIEffectsUtil.PRIMARY_COLOR);
-        JButton newGameButton = UIEffectsUtil.createCartoonButton("选择其他游戏", 150, 50, 
+        JButton newGameButton = UIEffectsUtil.createCartoonButton("Select Other Game", 150, 50, 
                 new Color(95, 201, 74));
-        JButton exitButton = UIEffectsUtil.createCartoonButton("退出游戏", 150, 50, 
+        JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 150, 50, 
                 UIEffectsUtil.SECONDARY_COLOR);
         
-        // 添加按钮动画效果
+        // Add button animation effect
         AnimationManager.addButtonClickAnimation(playAgainButton);
         AnimationManager.addButtonClickAnimation(newGameButton);
         AnimationManager.addButtonClickAnimation(exitButton);
@@ -861,7 +900,7 @@ public class GameUI {
         buttonPanel.add(Box.createRigidArea(new Dimension(20, 0)));
         buttonPanel.add(exitButton);
         
-        // 组装面板
+        // Assemble panel
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.setOpaque(false);
@@ -871,25 +910,25 @@ public class GameUI {
         centerPanel.add(scoresPanel);
         centerPanel.add(buttonPanel);
         
-        // 居中内容面板
+        // Center content panel
         resultPanel.add(centerPanel, BorderLayout.CENTER);
         
-        // 居中结果面板
+        // Center result panel
         JPanel wrapperPanel = new JPanel(new GridBagLayout());
         wrapperPanel.setOpaque(false);
         wrapperPanel.add(resultPanel);
         
         backgroundPanel.add(wrapperPanel, BorderLayout.CENTER);
         
-        // 设置主窗口内容并显示
+        // Set main window content and show
         mainFrame.getContentPane().add(backgroundPanel);
         mainFrame.revalidate();
         mainFrame.repaint();
         
-        // 添加动画效果
+        // Add animation effect
         AnimationManager.addBounceAnimation(titleLabel, 20, 1000);
         
-        // 添加获胜者突出动画效果
+        // Add winner highlight animation effect
         if (winner == 1) {
             AnimationManager.addBounceAnimation(player1ScorePanel, 10, 800);
         } else if (winner == 2) {
@@ -898,29 +937,29 @@ public class GameUI {
     }
     
     /**
-     * 创建玩家得分面板
+     * Create player scores panel
      */
     private JPanel createPlayerScorePanel(String playerName, int score) {
         JPanel panel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), 
                 new Color(240, 248, 255, 200));
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
         
-        // 玩家头像
+        // Player avatar
         BufferedImage avatar = ImageResourceManager.createCartoonAvatar(80, playerName.hashCode());
         JLabel avatarLabel = new JLabel(new ImageIcon(avatar));
         avatarLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         
-        // 玩家名称
+        // Player name
         JLabel nameLabel = new JLabel(playerName, JLabel.CENTER);
         nameLabel.setFont(new Font("微软雅黑", Font.BOLD, 18));
         nameLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 5, 0));
         
-        // 玩家得分
-        JLabel scoreLabel = new JLabel("得分: " + score, JLabel.CENTER);
+        // Player score
+        JLabel scoreLabel = new JLabel("Score: " + score, JLabel.CENTER);
         scoreLabel.setFont(new Font("微软雅黑", Font.BOLD, 22));
         scoreLabel.setForeground(new Color(66, 135, 245));
         
-        // 组装面板
+        // Assemble panel
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.setOpaque(false);
@@ -939,7 +978,7 @@ public class GameUI {
     }
     
     /**
-     * 添加游戏记录
+     * Append game record
      */
     private void appendGameRecord(String record) {
         try {
@@ -947,7 +986,7 @@ public class GameUI {
                     recordsFolder + File.separator + "game_history.txt", true);
             java.io.PrintWriter pw = new java.io.PrintWriter(writer);
             
-            // 添加时间戳
+            // Add timestamp
             java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String timestamp = dateFormat.format(new java.util.Date());
             
@@ -959,7 +998,7 @@ public class GameUI {
     }
     
     /**
-     * 运行UI
+     * Run UI
      */
     public void run() {
         mainFrame.setVisible(true);

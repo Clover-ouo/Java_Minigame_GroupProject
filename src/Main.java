@@ -1,9 +1,9 @@
-import com.groupproject.game.ui.GameUI;
+import com.groupproject.game.ui.MainMenuUI;
 
 public class Main {
     public static void main(String[] args) {
-        // 创建并启动游戏UI
-        GameUI gameUI = new GameUI();
-        gameUI.run();
+        // 创建并启动主菜单UI
+        MainMenuUI mainMenuUI = new MainMenuUI();
+        mainMenuUI.run();
     }
 } 

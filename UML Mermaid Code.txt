@@ -1,0 +1,133 @@
+classDiagram
+    %% 抽象类 Game
+    class Game {
+      <<abstract>>
+      - board : Board
+      - players : List~Player~
+      - currentPlayerIndex : int
+      - round : int
+      - playerScores : Map~Player, Integer~
+      + initializeBoard() : void
+      + initializePlayers() : void
+      + getCurrentPlayer() : Player
+      + getBoard() : Board
+      + getRound() : int
+      + getPlayers() : List<Player> 
+      + getCurrentPlayerIndex() : int
+      + setCurrentPlayerIndex(int currentPlayerIndex) : void
+      + isValidMove(move : Move) : boolean
+      + makeMove(move : Move) : void
+      + checkWin() : boolean
+      + isDraw() : boolean
+      + validateMove(board : Board, move : Move) : boolean
+      + getValidMoves() : Move[]
+      + checkWinCondition(board : Board, move : Move) : boolean
+      + checkDrawCondition(board : Board) : boolean
+      + switchRound() : void
+      + updateScore(player : Player, score : int) : void
+    }
+
+    %% GomokuGame 继承 Game
+    class GomokuGame {
+      + GomokuGame()
+      + initializeBoard() : void
+      + initializePlayers() : void
+      + isValidMove(move : Move) : boolean
+      + makeMove(move : Move) : void
+      + checkWin() : boolean
+      + isDraw() : boolean
+      + validateMove(board : Board, move : Move) : boolean
+      + getValidMoves() : Move[]
+      + checkWinCondition(board : Board, move : Move) : boolean
+      + checkDrawCondition(board : Board) : boolean
+    }
+    Game <|-- GomokuGame
+
+    %% 抽象类 Board
+    class Board {
+      <<abstract>>
+      - internalBoard : int[][]
+      - rows : int
+      - cols : int
+      + getInternalBoard() : int[][]
+      + getRows() : int
+      + getCols() : int
+      + initializeInternalBoard() : void
+      + printExternalBoard() : void
+    }
+
+    %% GomokuBoard 继承 Board
+    class GomokuBoard {
+      + GomokuBoard(rows : int, cols : int)
+      + initializeInternalBoard() : void
+      + printExternalBoard() : void
+      + isWithinBounds(row : int, col : int) : boolean
+      + isCellEmpty(row : int, col : int) : boolean
+      + placeMove(row : int, col : int, playerId : int) : void
+      + countConsecutive(row : int, col : int, deltaRow : int, deltaCol : int, playerId : int) : int
+      + isFull() : boolean
+    }
+    Board <|-- GomokuBoard
+
+    %% Move 接口与 GomokuMove 实现
+    class Move {
+      <<interface>>
+      + getRow(): int
+      + getCol(): int
+    }
+
+    %% Rule 接口与 GomokuMove 实现
+    class Rule {
+      <<interface>>
+      + isWithinBounds(row: int, col: int): boolean
+      + isCellEmpty(row: int, col: int): boolean
+      + placeMove(row: int, col: int, playerId: int): void
+      + countConsecutive(row: int, col: int, deltaRow: int, deltaCol: int, playerId: int): int
+      + isFull(): Boolean
+    }
+    
+    class GomokuMove {
+      - row : int
+      - col : int
+      + GomokuMove(row : int, col : int)
+      + getRow() : int
+      + getCol() : int
+    }
+    Move <|.. GomokuMove
+    Rule <|.. GomokuMove
+
+    %% Player 类
+    class Player {
+      - name : String
+      - symbol : char
+      - playerId : int
+      + Player(name : String, symbol : char, playerId : int)
+      + getName() : String
+      + getSymbol() : char
+      + getPlayerId() : int
+      + setName(name : String) : void
+    }
+
+    %% TerminalUI 类（位于 UI 包下）
+    class TerminalUI {
+      - scanner : Scanner
+      - recordsFolder : String
+      + TerminalUI()
+      - loadPlayerRecord(playerName : String) : int
+      - savePlayerRecord(playerName : String, score : int) : void
+      - appendGameRecord(record : String) : void
+      - chooseFirstPlayer(game : Game) : void
+      - playGame(game : Game) : String
+      - postGameMenu() : int
+      + run() : void
+    }
+
+    %% GameLauncher 类（主启动入口）
+    class GameLauncher {
+      + main(args : String[]) : void
+    }
+
+    %% 类之间的关联和依赖关系
+    GomokuGame "1" -- "*" Player : "players"
+    TerminalUI ..> GomokuGame : "instantiates"
+    GameLauncher ..> TerminalUI : "uses"

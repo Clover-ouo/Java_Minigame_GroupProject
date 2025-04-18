@@ -93,8 +93,8 @@ public class NineTicTacToeUI {
         // 创建标题面板
         JPanel titlePanel = new JPanel();
         titlePanel.setBackground(new Color(66, 135, 245));
-        JLabel titleLabel = new JLabel("九宫格井字棋 Nine Tic-Tac-Toe");
-        titleLabel.setFont(new Font("微软雅黑", Font.BOLD, 24));
+        JLabel titleLabel = new JLabel("Nine Tic-Tac-Toe");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
         titlePanel.add(titleLabel);
         
@@ -106,28 +106,28 @@ public class NineTicTacToeUI {
         
         // 玩家信息
         player1Label = new JLabel(player1Name + " (O)");
-        player1Label.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        player1Label.setFont(new Font("Arial", Font.BOLD, 16));
         player1Label.setForeground(PLAYER1_COLOR);
         player1Label.setBorder(BorderFactory.createLineBorder(PLAYER1_COLOR, 2));
         
         player2Label = new JLabel(player2Name + " (X)");
-        player2Label.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        player2Label.setFont(new Font("Arial", Font.BOLD, 16));
         player2Label.setForeground(PLAYER2_COLOR);
         
         // 游戏状态
-        statusLabel = new JLabel("请选择先手玩家");
-        statusLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        statusLabel = new JLabel("Please select first player");
+        statusLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         
         // 按钮面板
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(new Color(240, 240, 240));
         
-        surrenderButton = new JButton("认输");
+        surrenderButton = new JButton("Surrender");
         surrenderButton.setEnabled(false);
         surrenderButton.addActionListener(e -> handleSurrender());
         
-        exitButton = new JButton("退出游戏");
+        exitButton = new JButton("Exit Game");
         exitButton.addActionListener(e -> parentUI.showGameSelection());
         
         buttonPanel.add(surrenderButton);
@@ -185,8 +185,8 @@ public class NineTicTacToeUI {
                     if (globalRow != requiredGlobalRow || globalCol != requiredGlobalCol) {
                         JOptionPane.showMessageDialog(
                                 mainFrame,
-                                "你必须在指定的棋盘上下棋！",
-                                "提示",
+                                "You must place on the specified board!",
+                                "Warning",
                                 JOptionPane.WARNING_MESSAGE);
                         return;
                     }
@@ -218,8 +218,8 @@ public class NineTicTacToeUI {
         Object[] options = {player1Name, player2Name};
         int choice = JOptionPane.showOptionDialog(
                 mainFrame,
-                "请选择先手玩家",
-                "先手选择",
+                "Please select first player",
+                "Select First Player",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE,
                 null,
@@ -230,11 +230,11 @@ public class NineTicTacToeUI {
         if (choice == JOptionPane.YES_OPTION || choice == JOptionPane.CLOSED_OPTION) {
             game.setCurrentPlayerIndex(0);
             updatePlayerLabels();
-            statusLabel.setText("轮到 " + player1Name + " (O) 下棋");
+            statusLabel.setText("Turn: " + player1Name + " (O)");
         } else {
             game.setCurrentPlayerIndex(1);
             updatePlayerLabels();
-            statusLabel.setText("轮到 " + player2Name + " (X) 下棋");
+            statusLabel.setText("Turn: " + player2Name + " (X)");
         }
         
         // 启用认输按钮
@@ -279,8 +279,8 @@ public class NineTicTacToeUI {
                 String winnerName = winner == 1 ? player1Name : player2Name;
                 JOptionPane.showMessageDialog(
                         mainFrame,
-                        winnerName + " 获胜！",
-                        "游戏结束",
+                        winnerName + " wins!",
+                        "Game Over",
                         JOptionPane.INFORMATION_MESSAGE);
                 
                 // 显示分数统计界面
@@ -290,8 +290,8 @@ public class NineTicTacToeUI {
             else if (game.checkDrawCondition(game.getBoard())) {
                 JOptionPane.showMessageDialog(
                         mainFrame,
-                        "平局！",
-                        "游戏结束",
+                        "Draw!",
+                        "Game Over",
                         JOptionPane.INFORMATION_MESSAGE);
                 
                 // 显示分数统计界面（平局）
@@ -306,18 +306,18 @@ public class NineTicTacToeUI {
                 String symbol = game.getCurrentPlayerIndex() == 0 ? "O" : "X";
                 
                 if (requiredGlobalRow == -1 && requiredGlobalCol == -1) {
-                    statusLabel.setText("轮到 " + currentPlayerName + " (" + symbol + ") 下棋，可以在任意棋盘落子");
+                    statusLabel.setText("Turn: " + currentPlayerName + " (" + symbol + "), can place on any board");
                 } else {
-                    statusLabel.setText("轮到 " + currentPlayerName + " (" + symbol + ") 下棋，必须在位置 [" 
-                            + requiredGlobalRow + "," + requiredGlobalCol + "] 的棋盘落子");
+                    statusLabel.setText("Turn: " + currentPlayerName + " (" + symbol + "), must place on board [" 
+                            + requiredGlobalRow + "," + requiredGlobalCol + "]");
                 }
             }
         } else {
             // 无效移动提示
             JOptionPane.showMessageDialog(
                     mainFrame,
-                    "无效的落子位置！",
-                    "提示",
+                    "Invalid move!",
+                    "Warning",
                     JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -332,15 +332,15 @@ public class NineTicTacToeUI {
         
         int confirm = JOptionPane.showConfirmDialog(
                 mainFrame,
-                "确定要认输吗？",
-                "认输确认",
+                "Are you sure you want to surrender?",
+                "Surrender Confirmation",
                 JOptionPane.YES_NO_OPTION);
         
         if (confirm == JOptionPane.YES_OPTION) {
             JOptionPane.showMessageDialog(
                     mainFrame,
-                    winnerName + " 获胜！",
-                    "游戏结束",
+                    winnerName + " wins!",
+                    "Game Over",
                     JOptionPane.INFORMATION_MESSAGE);
             
             // 显示分数统计界面
@@ -434,7 +434,7 @@ public class NineTicTacToeUI {
             g2d.setColor(Color.GRAY);
             g2d.setFont(new Font("Arial", Font.BOLD, size / 3));
             FontMetrics fm = g2d.getFontMetrics();
-            String drawText = "平局";
+            String drawText = "Draw";
             int textWidth = fm.stringWidth(drawText);
             int textHeight = fm.getHeight();
             g2d.drawString(drawText, x + (size - textWidth) / 2, y + (size + textHeight / 2) / 2);

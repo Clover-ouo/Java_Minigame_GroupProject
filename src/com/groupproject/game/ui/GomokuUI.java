@@ -15,20 +15,20 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
 /**
- * 五子棋游戏界面
+ * Gomoku game interface
  */
 public class GomokuUI {
-    // 棋盘尺寸
+    // Board size
     private static final int BOARD_SIZE = 15;
     private static final int CELL_SIZE = 35;
     private static final int BOARD_MARGIN = 20;
     private static final int TOTAL_SIZE = BOARD_SIZE * CELL_SIZE + 2 * BOARD_MARGIN;
     
-    // 棋子颜色
+    // Stone colors
     private static final Color BLACK_STONE = new Color(0, 0, 0);
     private static final Color WHITE_STONE = new Color(255, 255, 255);
     
-    // 界面组件
+    // UI components
     private JFrame mainFrame;
     private JPanel boardPanel;
     private JLabel statusLabel;
@@ -37,7 +37,7 @@ public class GomokuUI {
     private JButton surrenderButton;
     private JButton exitButton;
     
-    // 游戏数据
+    // Game data
     private GomokuGame game;
     private String player1Name;
     private String player2Name;
@@ -45,19 +45,19 @@ public class GomokuUI {
     private int player2Score;
     private GameUI parentUI;
     
-    // 棋盘背景图片
+    // Board background image
     private BufferedImage boardBackground;
     
-    // 棋子图片
+    // Stone images
     private BufferedImage blackStoneImage;
     private BufferedImage whiteStoneImage;
     
-    // 上次落子位置
+    // Last move position
     private int lastMoveRow = -1;
     private int lastMoveCol = -1;
     
     /**
-     * 构造函数
+     * Constructor
      */
     public GomokuUI(JFrame mainFrame, String player1Name, String player2Name, 
                    int player1Score, int player2Score, GameUI parentUI) {
@@ -68,56 +68,56 @@ public class GomokuUI {
         this.player2Score = player2Score;
         this.parentUI = parentUI;
         
-        // 准备资源
+        // Prepare resources
         prepareResources();
         
-        // 初始化游戏
+        // Initialize game
         initializeGame();
     }
     
     /**
-     * 准备游戏资源
+     * Prepare game resources
      */
     private void prepareResources() {
-        // 创建棋盘背景
+        // Create board background
         boardBackground = ImageResourceManager.createBoardBackground(TOTAL_SIZE, TOTAL_SIZE);
         
-        // 创建棋子图像
+        // Create stone images
         blackStoneImage = ImageResourceManager.createStoneImage(BLACK_STONE, CELL_SIZE - 4);
         whiteStoneImage = ImageResourceManager.createStoneImage(WHITE_STONE, CELL_SIZE - 4);
     }
     
     /**
-     * 初始化游戏
+     * Initialize game
      */
     private void initializeGame() {
-        // 创建游戏实例
+        // Create game instance
         game = new GomokuGame();
         
-        // 设置玩家
+        // Set players
         Player player1 = new Player(player1Name, 'O', 1);
         Player player2 = new Player(player2Name, 'X', 2);
         
         game.getPlayers().set(0, player1);
         game.getPlayers().set(1, player2);
         
-        // 初始化棋盘
+        // Initialize board
         game.initializeBoard();
     }
     
     /**
-     * 显示游戏界面
+     * Display game interface
      */
     public void show() {
-        // 清空主窗口内容
+        // Clear main window content
         mainFrame.getContentPane().removeAll();
         
-        // 创建游戏面板
+        // Create game panel
         JPanel gamePanel = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // 创建渐变背景
+                // Create gradient background
                 Graphics2D g2d = (Graphics2D) g;
                 GradientPaint gradient = new GradientPaint(
                         0, 0, new Color(180, 225, 255),
@@ -128,24 +128,24 @@ public class GomokuUI {
             }
         };
         
-        // 创建标题面板
+        // Create title panel
         JPanel titlePanel = UIEffectsUtil.createCartoonPanel(new FlowLayout(FlowLayout.CENTER), 
                 UIEffectsUtil.PRIMARY_COLOR);
-        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("五子棋", 
-                new Font("微软雅黑", Font.BOLD, 24), Color.WHITE);
+        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("Gomoku", 
+                new Font("Arial", Font.BOLD, 24), Color.WHITE);
         titlePanel.add(titleLabel);
         
-        // 创建信息面板
+        // Create info panel
         JPanel infoPanel = UIEffectsUtil.createCartoonPanel(new GridLayout(6, 1, 0, 10), 
                 new Color(255, 255, 255, 220));
         infoPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         infoPanel.setPreferredSize(new Dimension(200, TOTAL_SIZE));
         
-        // 创建玩家头像
+        // Create player avatars
         BufferedImage avatar1 = ImageResourceManager.createCartoonAvatar(60, player1Name.hashCode());
         BufferedImage avatar2 = ImageResourceManager.createCartoonAvatar(60, player2Name.hashCode());
         
-        // 玩家1信息面板
+        // Player 1 info panel
         JPanel player1InfoPanel = new JPanel(new BorderLayout());
         player1InfoPanel.setOpaque(false);
         
@@ -156,12 +156,12 @@ public class GomokuUI {
         player1TextPanel.setOpaque(false);
         
         player1Label = new JLabel(player1Name);
-        player1Label.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        player1Label.setFont(new Font("Arial", Font.BOLD, 16));
         player1Label.setForeground(UIEffectsUtil.PRIMARY_COLOR);
         
-        JLabel player1IconLabel = new JLabel("黑棋");
+        JLabel player1IconLabel = new JLabel("Black");
         player1IconLabel.setIcon(new ImageIcon(blackStoneImage));
-        player1IconLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        player1IconLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         
         player1TextPanel.add(player1Label);
         player1TextPanel.add(player1IconLabel);
@@ -169,7 +169,7 @@ public class GomokuUI {
         player1InfoPanel.add(avatar1Label, BorderLayout.WEST);
         player1InfoPanel.add(player1TextPanel, BorderLayout.CENTER);
         
-        // 玩家2信息面板
+        // Player 2 info panel
         JPanel player2InfoPanel = new JPanel(new BorderLayout());
         player2InfoPanel.setOpaque(false);
         
@@ -180,12 +180,12 @@ public class GomokuUI {
         player2TextPanel.setOpaque(false);
         
         player2Label = new JLabel(player2Name);
-        player2Label.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        player2Label.setFont(new Font("Arial", Font.BOLD, 16));
         player2Label.setForeground(UIEffectsUtil.SECONDARY_COLOR);
         
-        JLabel player2IconLabel = new JLabel("白棋");
+        JLabel player2IconLabel = new JLabel("White");
         player2IconLabel.setIcon(new ImageIcon(whiteStoneImage));
-        player2IconLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        player2IconLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         
         player2TextPanel.add(player2Label);
         player2TextPanel.add(player2IconLabel);
@@ -193,43 +193,43 @@ public class GomokuUI {
         player2InfoPanel.add(avatar2Label, BorderLayout.WEST);
         player2InfoPanel.add(player2TextPanel, BorderLayout.CENTER);
         
-        // 游戏状态
+        // Game status
         JPanel statusPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), 
                 new Color(240, 248, 255));
-        statusLabel = new JLabel("请选择先手玩家");
-        statusLabel.setFont(new Font("微软雅黑", Font.BOLD, 14));
+        statusLabel = new JLabel("Please select first player");
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 14));
         statusLabel.setHorizontalAlignment(JLabel.CENTER);
         statusLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         statusPanel.add(statusLabel, BorderLayout.CENTER);
         
-        // 按钮面板
+        // Button panel
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new GridLayout(2, 1, 0, 10));
         buttonPanel.setOpaque(false);
         
-        surrenderButton = UIEffectsUtil.createCartoonButton("认输", 150, 40, UIEffectsUtil.SECONDARY_COLOR);
+        surrenderButton = UIEffectsUtil.createCartoonButton("Surrender", 150, 40, UIEffectsUtil.SECONDARY_COLOR);
         surrenderButton.setEnabled(false);
         surrenderButton.addActionListener(e -> handleSurrender());
         
-        exitButton = UIEffectsUtil.createCartoonButton("退出游戏", 150, 40, new Color(100, 100, 100));
+        exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 150, 40, new Color(100, 100, 100));
         exitButton.addActionListener(e -> parentUI.showGameSelection());
         
-        // 添加按钮动画效果
+        // Add button animation effect
         AnimationManager.addButtonClickAnimation(surrenderButton);
         AnimationManager.addButtonClickAnimation(exitButton);
         
         buttonPanel.add(surrenderButton);
         buttonPanel.add(exitButton);
         
-        // 说明面板
+        // Instruction panel
         JPanel instructionPanel = new JPanel();
         instructionPanel.setOpaque(false);
-        JLabel instructionLabel = new JLabel("<html><body><p style='text-align:center'>游戏规则:<br>" +
-                "双方轮流下棋<br>先形成五子连线者获胜</p></body></html>");
-        instructionLabel.setFont(new Font("微软雅黑", Font.PLAIN, 12));
+        JLabel instructionLabel = new JLabel("<html><body><p style='text-align:center'>Game Rules:<br>" +
+                "Take turns to place stones<br>First to form a line of 5 wins</p></body></html>");
+        instructionLabel.setFont(new Font("Arial", Font.PLAIN, 12));
         instructionPanel.add(instructionLabel);
         
-        // 添加到信息面板
+        // Add to info panel
         infoPanel.add(player1InfoPanel);
         infoPanel.add(player2InfoPanel);
         infoPanel.add(Box.createVerticalStrut(10));
@@ -237,7 +237,7 @@ public class GomokuUI {
         infoPanel.add(buttonPanel);
         infoPanel.add(instructionPanel);
         
-        // 创建棋盘面板
+        // Create board panel
         boardPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -245,76 +245,76 @@ public class GomokuUI {
                 drawBoard(g);
                 drawStones(g);
                 
-                // 高亮显示最后一手棋的位置
+                // Highlight last move position
                 if (lastMoveRow >= 0 && lastMoveCol >= 0) {
                     highlightLastMove(g, lastMoveRow, lastMoveCol);
                 }
             }
         };
         boardPanel.setPreferredSize(new Dimension(TOTAL_SIZE, TOTAL_SIZE));
-        boardPanel.setBackground(new Color(220, 179, 92)); // 棋盘底色
+        boardPanel.setBackground(new Color(220, 179, 92)); // Board base color
         
-        // 添加鼠标事件
+        // Add mouse events
         boardPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                // 等待玩家选择先手
+                // Wait for player to select first player
                 if (game.getCurrentPlayerIndex() == -1) {
                     return;
                 }
                 
-                // 计算棋盘位置
+                // Calculate board position
                 int row = (e.getY() - BOARD_MARGIN + CELL_SIZE / 2) / CELL_SIZE;
                 int col = (e.getX() - BOARD_MARGIN + CELL_SIZE / 2) / CELL_SIZE;
                 
-                // 检查位置是否有效
+                // Check if position is valid
                 if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE) {
                     makeMove(row, col);
                 }
             }
         });
         
-        // 为棋盘添加边框效果
+        // Add board border effect
         JPanel boardContainerPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), 
                 new Color(180, 140, 80));
         boardContainerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         boardContainerPanel.add(boardPanel, BorderLayout.CENTER);
         
-        // 显示先手选择对话框
+        // Show first player dialog
         showFirstPlayerDialog();
         
-        // 组装游戏面板
+        // Assemble game panel
         gamePanel.add(titlePanel, BorderLayout.NORTH);
         gamePanel.add(boardContainerPanel, BorderLayout.CENTER);
         gamePanel.add(infoPanel, BorderLayout.EAST);
         
-        // 设置主窗口内容并显示
+        // Set main window content and display
         mainFrame.getContentPane().add(gamePanel);
         mainFrame.revalidate();
         mainFrame.repaint();
         
-        // 添加动画效果
+        // Add animation effect
         AnimationManager.addBounceAnimation(titleLabel, 15, 800);
         AnimationManager.addBounceAnimation(boardContainerPanel, 5, 500);
     }
     
     /**
-     * 显示先手选择对话框
+     * Show first player dialog
      */
     private void showFirstPlayerDialog() {
         JPanel dialogPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), 
                 new Color(255, 255, 255, 240));
         dialogPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         
-        JLabel questionLabel = UIEffectsUtil.createCartoonTitle("请选择先手玩家", 
-                new Font("微软雅黑", Font.BOLD, 20), UIEffectsUtil.PRIMARY_COLOR);
+        JLabel questionLabel = UIEffectsUtil.createCartoonTitle("Select First Player", 
+                new Font("Arial", Font.BOLD, 20), UIEffectsUtil.PRIMARY_COLOR);
         questionLabel.setHorizontalAlignment(JLabel.CENTER);
         questionLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         
         JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 20, 0));
         buttonPanel.setOpaque(false);
         
-        // 玩家1按钮
+        // Player 1 button
         JPanel player1ButtonPanel = new JPanel(new BorderLayout());
         player1ButtonPanel.setOpaque(false);
         
@@ -323,7 +323,7 @@ public class GomokuUI {
         player1Button.addActionListener(e -> {
             game.setCurrentPlayerIndex(0);
             updatePlayerLabels();
-            statusLabel.setText("轮到 " + player1Name + " (黑棋) 下棋");
+            statusLabel.setText("Turn: " + player1Name + " (Black)");
             surrenderButton.setEnabled(true);
             Window window = SwingUtilities.getWindowAncestor(dialogPanel);
             window.dispose();
@@ -336,7 +336,7 @@ public class GomokuUI {
         player1ButtonPanel.add(avatar1Label, BorderLayout.NORTH);
         player1ButtonPanel.add(player1Button, BorderLayout.CENTER);
         
-        // 玩家2按钮
+        // Player 2 button
         JPanel player2ButtonPanel = new JPanel(new BorderLayout());
         player2ButtonPanel.setOpaque(false);
         
@@ -345,7 +345,7 @@ public class GomokuUI {
         player2Button.addActionListener(e -> {
             game.setCurrentPlayerIndex(1);
             updatePlayerLabels();
-            statusLabel.setText("轮到 " + player2Name + " (白棋) 下棋");
+            statusLabel.setText("Turn: " + player2Name + " (White)");
             surrenderButton.setEnabled(true);
             Window window = SwingUtilities.getWindowAncestor(dialogPanel);
             window.dispose();
@@ -364,107 +364,107 @@ public class GomokuUI {
         dialogPanel.add(questionLabel, BorderLayout.NORTH);
         dialogPanel.add(buttonPanel, BorderLayout.CENTER);
         
-        // 创建对话框
-        JDialog dialog = new JDialog(mainFrame, "选择先手玩家", true);
+        // Create dialog
+        JDialog dialog = new JDialog(mainFrame, "Select First Player", true);
         dialog.setContentPane(dialogPanel);
         dialog.setSize(350, 200);
         dialog.setLocationRelativeTo(mainFrame);
         dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         
-        // 显示对话框并添加动画效果
+        // Show dialog and add animation effect
         dialog.setVisible(true);
     }
     
     /**
-     * 更新玩家标签状态
+     * Update player label status
      */
     private void updatePlayerLabels() {
         int currentPlayer = game.getCurrentPlayerIndex();
         
         player1Label.setBorder(currentPlayer == 0 ? 
                 BorderFactory.createLineBorder(UIEffectsUtil.PRIMARY_COLOR, 2, true) : null);
-        player1Label.setFont(new Font("微软雅黑", currentPlayer == 0 ? Font.BOLD : Font.PLAIN, 16));
+        player1Label.setFont(new Font("Arial", currentPlayer == 0 ? Font.BOLD : Font.PLAIN, 16));
         
         player2Label.setBorder(currentPlayer == 1 ? 
                 BorderFactory.createLineBorder(UIEffectsUtil.SECONDARY_COLOR, 2, true) : null);
-        player2Label.setFont(new Font("微软雅黑", currentPlayer == 1 ? Font.BOLD : Font.PLAIN, 16));
+        player2Label.setFont(new Font("Arial", currentPlayer == 1 ? Font.BOLD : Font.PLAIN, 16));
     }
     
     /**
-     * 处理落子
+     * Handle move
      */
     private void makeMove(int row, int col) {
-        // 检查是否是有效的移动
+        // Check if it's a valid move
         if (!((GomokuBoard)game.getBoard()).isCellEmpty(row, col)) {
-            return; // 位置已被占用
+            return; // Position is occupied
         }
         
-        // 当前玩家
+        // Current player
         int currentPlayerIndex = game.getCurrentPlayerIndex();
         Player currentPlayer = game.getPlayers().get(currentPlayerIndex);
         
-        // 创建移动对象
+        // Create move object
         BoardGameMove move = new BoardGameMove(row, col);
         
-        // 执行移动
+        // Execute move
         game.makeMove(move);
         
-        // 记录最后落子位置
+        // Record last move position
         lastMoveRow = row;
         lastMoveCol = col;
         
-        // 添加落子动画 - 但不直接重绘画面
+        // Add move animation - but don't redraw screen immediately
         int stoneX = BOARD_MARGIN + col * CELL_SIZE;
         int stoneY = BOARD_MARGIN + row * CELL_SIZE;
         Color stoneColor = (currentPlayerIndex == 0) ? BLACK_STONE : WHITE_STONE;
         
-        // 使用TimerTask替代直接绘制，避免闪烁
+        // Use TimerTask instead of direct drawing to avoid flicker
         boardPanel.repaint();
         
-        // 检查是否有玩家获胜，使用checkWinCondition方法替代checkWinner
+        // Check if any player wins, use checkWinCondition method instead of checkWinner
         if (game.checkWinCondition(game.getBoard(), move)) {
-            gameOver(currentPlayerIndex + 1); // 当前玩家获胜
+            gameOver(currentPlayerIndex + 1); // Current player wins
             return;
         }
         
-        // 检查平局
+        // Check for draw
         if (game.checkDrawCondition(game.getBoard())) {
-            gameOver(0); // 平局
+            gameOver(0); // Draw
             return;
         }
         
-        // 切换玩家
+        // Switch player
         game.switchRound();
         updatePlayerLabels();
         
-        // 更新状态标签
+        // Update status label
         String currentPlayerName = game.getCurrentPlayer().getName();
-        String stoneColorName = game.getCurrentPlayerIndex() == 0 ? "黑棋" : "白棋";
-        statusLabel.setText("轮到 " + currentPlayerName + " (" + stoneColorName + ") 下棋");
+        String stoneColorName = game.getCurrentPlayerIndex() == 0 ? "Black" : "White";
+        statusLabel.setText("Turn: " + currentPlayerName + " (" + stoneColorName + ")");
     }
     
     /**
-     * 处理投降
+     * Handle surrender
      */
     private void handleSurrender() {
         int currentPlayerIndex = game.getCurrentPlayerIndex();
-        int winner = (currentPlayerIndex == 0) ? 2 : 1; // 对手获胜
+        int winner = (currentPlayerIndex == 0) ? 2 : 1; // Opponent wins
         
         gameOver(winner);
     }
     
     /**
-     * 游戏结束
+     * Game over
      */
     private void gameOver(int winner) {
-        // 显示游戏结果
+        // Show game result
         String winnerName = (winner == 1) ? player1Name : player2Name;
         JPanel dialogPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(), 
                 new Color(255, 255, 255, 240));
         dialogPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         
-        JLabel resultLabel = UIEffectsUtil.createCartoonTitle(winnerName + " 获胜！", 
-                new Font("微软雅黑", Font.BOLD, 24), 
+        JLabel resultLabel = UIEffectsUtil.createCartoonTitle(winnerName + " Wins!", 
+                new Font("Arial", Font.BOLD, 24), 
                 (winner == 1) ? UIEffectsUtil.PRIMARY_COLOR : UIEffectsUtil.SECONDARY_COLOR);
         resultLabel.setHorizontalAlignment(JLabel.CENTER);
         resultLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
@@ -472,13 +472,13 @@ public class GomokuUI {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.setOpaque(false);
         
-        JButton okButton = UIEffectsUtil.createCartoonButton("确定", 100, 40, UIEffectsUtil.PRIMARY_COLOR);
+        JButton okButton = UIEffectsUtil.createCartoonButton("OK", 100, 40, UIEffectsUtil.PRIMARY_COLOR);
         AnimationManager.addButtonClickAnimation(okButton);
         
         okButton.addActionListener(e -> {
             Window window = SwingUtilities.getWindowAncestor(dialogPanel);
             window.dispose();
-            // 显示得分面板
+            // Show score panel
             parentUI.showScoreBoard(winner, 1);
         });
         
@@ -487,49 +487,49 @@ public class GomokuUI {
         dialogPanel.add(resultLabel, BorderLayout.CENTER);
         dialogPanel.add(buttonPanel, BorderLayout.SOUTH);
         
-        // 创建对话框
-        JDialog dialog = new JDialog(mainFrame, "游戏结束", true);
+        // Create dialog
+        JDialog dialog = new JDialog(mainFrame, "Game Over", true);
         dialog.setContentPane(dialogPanel);
         dialog.setSize(300, 200);
         dialog.setLocationRelativeTo(mainFrame);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         
-        // 显示对话框
+        // Show dialog
         dialog.setVisible(true);
     }
     
     /**
-     * 绘制棋盘
+     * Draw board
      */
     private void drawBoard(Graphics g) {
         Graphics2D g2d = (Graphics2D) g;
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
-        // 绘制背景
+        // Draw background
         g2d.drawImage(boardBackground, 0, 0, null);
         
-        // 设置线条颜色和宽度
+        // Set line color and width
         g2d.setColor(UIEffectsUtil.BOARD_GRID_COLOR);
         g2d.setStroke(new BasicStroke(1.5f));
         
-        // 绘制棋盘网格
+        // Draw board grid
         for (int i = 0; i < BOARD_SIZE; i++) {
-            // 横线
+            // Horizontal line
             g2d.drawLine(BOARD_MARGIN, BOARD_MARGIN + i * CELL_SIZE, 
                     BOARD_MARGIN + (BOARD_SIZE - 1) * CELL_SIZE, BOARD_MARGIN + i * CELL_SIZE);
             
-            // 竖线
+            // Vertical line
             g2d.drawLine(BOARD_MARGIN + i * CELL_SIZE, BOARD_MARGIN, 
                     BOARD_MARGIN + i * CELL_SIZE, BOARD_MARGIN + (BOARD_SIZE - 1) * CELL_SIZE);
         }
         
-        // 绘制天元和星位
-        int[] starPoints = {3, 7, 11}; // 星位坐标
+        // Draw center and star positions
+        int[] starPoints = {3, 7, 11}; // Star position coordinates
         g2d.setColor(UIEffectsUtil.BOARD_GRID_COLOR.darker());
         
         for (int i : starPoints) {
             for (int j : starPoints) {
-                // 天元位置
+                // Center position
                 if (i == 7 && j == 7) {
                     g2d.fillOval(BOARD_MARGIN + i * CELL_SIZE - 4, BOARD_MARGIN + j * CELL_SIZE - 4, 8, 8);
                 } else {
@@ -540,32 +540,32 @@ public class GomokuUI {
     }
     
     /**
-     * 绘制棋子
+     * Draw stones
      */
     private void drawStones(Graphics g) {
         Graphics2D g2d = (Graphics2D) g;
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
-        // 获取当前棋盘状态
+        // Get current board state
         GomokuBoard gomokuBoard = (GomokuBoard) game.getBoard();
         int[][] boardState = gomokuBoard.getInternalBoard();
         
-        // 遍历棋盘绘制棋子
+        // Loop through board to draw stones
         for (int row = 0; row < BOARD_SIZE; row++) {
             for (int col = 0; col < BOARD_SIZE; col++) {
                 int cellValue = boardState[row][col];
                 if (cellValue == 0) {
-                    continue; // 空位置
+                    continue; // Empty position
                 }
                 
-                // 计算棋子位置
+                // Calculate stone position
                 int x = BOARD_MARGIN + col * CELL_SIZE - (CELL_SIZE - 4) / 2;
                 int y = BOARD_MARGIN + row * CELL_SIZE - (CELL_SIZE - 4) / 2;
                 
-                // 根据棋子类型绘制
-                if (cellValue == 1) { // 黑棋
+                // Draw according to stone type
+                if (cellValue == 1) { // Black stone
                     g2d.drawImage(blackStoneImage, x, y, null);
-                } else if (cellValue == 2) { // 白棋
+                } else if (cellValue == 2) { // White stone
                     g2d.drawImage(whiteStoneImage, x, y, null);
                 }
             }
@@ -573,17 +573,17 @@ public class GomokuUI {
     }
     
     /**
-     * 高亮显示最后一手棋
+     * Highlight last move
      */
     private void highlightLastMove(Graphics g, int row, int col) {
         Graphics2D g2d = (Graphics2D) g;
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
-        // 计算位置
+        // Calculate position
         int x = BOARD_MARGIN + col * CELL_SIZE;
         int y = BOARD_MARGIN + row * CELL_SIZE;
         
-        // 绘制高亮标记
+        // Draw highlight marker
         g2d.setColor(new Color(255, 0, 0, 150));
         g2d.setStroke(new BasicStroke(2f));
         g2d.drawRect(x - CELL_SIZE / 2 + 2, y - CELL_SIZE / 2 + 2, CELL_SIZE - 4, CELL_SIZE - 4);

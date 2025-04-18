@@ -1,12 +1,15 @@
 package com.groupproject.game.singleplayergames.spaceInvadersGame;
 
+
+import com.groupproject.game.singleplayergames.ScoreManager;
+import com.groupproject.game.singleplayergames.spaceInvadersGame.object.Alien;
+import com.groupproject.game.singleplayergames.spaceInvadersGame.object.Bullet;
+import com.groupproject.game.singleplayergames.spaceInvadersGame.object.Ship;
+
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
-import java.io.*;
+import java.awt.event.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import javax.swing.*;
 
@@ -23,11 +26,9 @@ public class SpaceInvaders extends JPanel implements ActionListener, KeyListener
     private ArrayList<Alien> aliens;
     private ArrayList<Bullet> bullets;
 
-    // Player and score
-    private final String playerName;
-    private int highScore = 0;
-    private int score = 0;
-    private boolean gameOver = false;
+    // Game state
+    private ScoreManager scoreManager;
+    private boolean gameRunning = false;
 
     // Alien configuration
     private int alienRows = 2;
@@ -49,9 +50,15 @@ public class SpaceInvaders extends JPanel implements ActionListener, KeyListener
     // Game timer
     private Timer gameLoop;
 
+    private static final int DELAY = 15;
+    private static final int ALIEN_SCORE = 10;
+    
+    private Timer timer;
+    private boolean leftPressed, rightPressed;
+    private boolean gamePaused = false;
+
     public SpaceInvaders(String playerName) {
-        this.playerName = playerName;
-        loadHighScore();
+        scoreManager = new ScoreManager("spaceinvaders", playerName);
         setPreferredSize(new Dimension(boardWidth, boardHeight));
         setBackground(Color.black);
         setFocusable(true);
@@ -86,152 +93,110 @@ public class SpaceInvaders extends JPanel implements ActionListener, KeyListener
         gameLoop = new Timer(1000 / 60, this);
         createAliens();
         gameLoop.start();
+        gameRunning = true;
     }
 
-    private void loadHighScore() {
-        File scoresDir = new File("scores");
-        if (!scoresDir.exists()) scoresDir.mkdir();
-
-        File scoreFile = new File(scoresDir, playerName + ".txt");
-        if (scoreFile.exists()) {
-            try (BufferedReader reader = new BufferedReader(new FileReader(scoreFile))) {
-                String line = reader.readLine();
-                if (line != null) highScore = Integer.parseInt(line.trim());
-            } catch (IOException | NumberFormatException e) {
-                System.err.println("Error reading high score: " + e.getMessage());
-            }
-        }
-    }
-
-    private void saveHighScore() {
-        File scoresDir = new File("scores");
-        if (!scoresDir.exists()) scoresDir.mkdir();
-
-        try (PrintWriter writer = new PrintWriter(new File(scoresDir, playerName + ".txt"))) {
-            writer.println(highScore);
-        } catch (IOException e) {
-            System.err.println("Error saving high score: " + e.getMessage());
-        }
-    }
-
-    public void paintComponent(Graphics g) {
+    @Override
+    protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        draw(g);
-    }
 
-    private void draw(Graphics g) {
-        // Draw ship
+        // Draw score using common ScoreManager
+        scoreManager.draw(g, 20, 30);
+
         ship.draw(g);
-
-        // Draw aliens
-        for (Alien alien : aliens) {
-            alien.draw(g);
-        }
-
-        // Draw bullets
+        
         g.setColor(Color.WHITE);
         for (Bullet bullet : bullets) {
             if (bullet.isAlive()) {
                 g.fillRect(bullet.getX(), bullet.getY(), bullet.getWidth(), bullet.getHeight());
             }
         }
-
-        // Draw scores
-        g.setFont(new Font("Arial", Font.BOLD, 24));
-        g.setColor(Color.WHITE);
-        g.drawString("Score: " + score, 10, 30);
-        g.drawString("High Score: " + highScore, 10, 60);
-
-        // Draw game over message
-        if (gameOver) {
-            Font gameOverFont = new Font("Arial", Font.BOLD, 48);
-            FontMetrics metrics = g.getFontMetrics(gameOverFont);
-
-            String text = "GAME OVER";
-            int x = (boardWidth - metrics.stringWidth(text)) / 2;
-            int y = (boardHeight - metrics.getHeight()) / 2 + metrics.getAscent();
-
-            g.setFont(gameOverFont);
-            g.setColor(Color.RED);
-            g.drawString(text, x, y);
-
-            Font restartFont = new Font("Arial", Font.PLAIN, 24);
-            metrics = g.getFontMetrics(restartFont);
-            text = "Press ENTER to restart";
-            x = (boardWidth - metrics.stringWidth(text)) / 2;
-            y += metrics.getHeight() + 10;
-
-            g.setFont(restartFont);
-            g.drawString(text, x, y);
+        
+        for (Alien alien : aliens) {
+            alien.draw(g);
+        }
+        
+        if (!gameRunning) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 30));
+            g.drawString("Game Over!", boardWidth/2-100, boardHeight/2);
+            g.drawString("Press SPACE to restart", boardWidth/2-150, boardHeight/2+40);
+        }
+        
+        if (gamePaused && gameRunning) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 30));
+            g.drawString("Game Paused", boardWidth/2-100, boardHeight/2);
+            g.drawString("Press P to continue", boardWidth/2-140, boardHeight/2+40);
         }
     }
 
     private void move() {
+        // 移动飞船
+        if (leftPressed) {
+            ship.moveLeft(0);
+        }
+        if (rightPressed) {
+            ship.moveRight(boardWidth);
+        }
+        
         // Alien movement
         boolean hitWall = false;
 
         for (Alien alien : aliens) {
             if (alien.isAlive()) {
-                // Update alien position first
                 alien.setX(alien.getX() + alienVelocityX);
 
-                // Check wall collision after movement
                 if (alien.getX() + alien.getWidth() >= boardWidth || alien.getX() <= 0) {
                     hitWall = true;
                 }
             }
         }
 
-        // Handle wall collision
         if (hitWall) {
             alienVelocityX *= -1;
 
-            // Adjust positions and move down
             for (Alien alien : aliens) {
                 if (alien.isAlive()) {
-                    // Move back by 2 steps in new direction
                     alien.setX(alien.getX() + alienVelocityX * 2);
-                    // Move down one row
                     alien.setY(alien.getY() + alienHeight);
 
-                    // Original game over condition check
                     if (alien.getY() >= ship.getY()) {
-                        gameOver = true;
+                        gameRunning = false;
+                        scoreManager.saveHighScore();
+                        gameLoop.stop();
                     }
                 }
             }
         }
 
         // Bullet movement and collision
-        for (Bullet bullet : new ArrayList<>(bullets)) {  // Use copy to avoid concurrent modification
+        for (Bullet bullet : new ArrayList<>(bullets)) {
             if (bullet.isAlive()) {
                 bullet.update();
 
-                // Remove bullets that go off screen
                 if (bullet.getY() < 0) {
                     bullet.setAlive(false);
                     continue;
                 }
 
-                // Check collisions
                 for (Alien alien : aliens) {
                     if (alien.isAlive() && detectCollision(bullet, alien)) {
                         bullet.setAlive(false);
                         alien.setAlive(false);
                         alienCount--;
-                        score += 100;
-                        break;  // One bullet can only hit one alien
+                        scoreManager.addScore(100);
+                        break;
                     }
                 }
             }
         }
 
-        // Clean up dead bullets
         bullets.removeIf(bullet -> !bullet.isAlive());
 
         // Next level
         if (alienCount == 0) {
-            score += alienColumns * alienRows * 100;
+            scoreManager.addScore(alienColumns * alienRows * 100);
             alienColumns = Math.min(alienColumns + 1, columns/2 - 2);
             alienRows = Math.min(alienRows + 1, rows - 6);
             aliens.clear();
@@ -267,59 +232,111 @@ public class SpaceInvaders extends JPanel implements ActionListener, KeyListener
     }
 
     @Override
-    public void actionPerformed(ActionEvent e) {
-        if (!gameOver) {
-            move();
-            repaint();
-        } else {
-            if (score > highScore) {
-                highScore = score;
-                saveHighScore();
+    public void keyPressed(KeyEvent e) {
+        int key = e.getKeyCode();
+        
+        if (key == KeyEvent.VK_LEFT) {
+            leftPressed = true;
+        }
+        if (key == KeyEvent.VK_RIGHT) {
+            rightPressed = true;
+        }
+        if (key == KeyEvent.VK_SPACE) {
+            if (!gameRunning) {
+                resetGame();
+            } else if (!gamePaused) {
+                fireBullet();
             }
-            gameLoop.stop();
+        }
+        
+        if (key == KeyEvent.VK_P && gameRunning) {
+            if (gamePaused) {
+                resumeGame();
+            } else {
+                pauseGame();
+            }
+        }
+        
+        if (key == KeyEvent.VK_ESCAPE) {
+            returnToMainMenu();
         }
     }
-
-    @Override
-    public void keyPressed(KeyEvent e) {}
 
     @Override
     public void keyTyped(KeyEvent e) {}
 
     @Override
     public void keyReleased(KeyEvent e) {
-        if (gameOver) {
-            if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                // Reset game state
-                ship.resetPosition();
-                bullets.clear();
-                aliens.clear();
-                gameOver = false;
-                score = 0;
-                alienColumns = 3;
-                alienRows = 2;
-                alienVelocityX = 1;
-                createAliens();
-                gameLoop.start();
-            }
-        } else {
-            switch (e.getKeyCode()) {
-                case KeyEvent.VK_LEFT:
-                    ship.moveLeft(0);
-                    break;
-                case KeyEvent.VK_RIGHT:
-                    ship.moveRight(boardWidth);
-                    break;
-                case KeyEvent.VK_SPACE:
-                    bullets.add(new Bullet(
-                            ship.getX() + ship.getWidth() * 15/32,
-                            ship.getY(),
-                            bulletWidth,
-                            bulletHeight,
-                            bulletVelocityY
-                    ));
-                    break;
-            }
+        int key = e.getKeyCode();
+        
+        if (key == KeyEvent.VK_LEFT) {
+            leftPressed = false;
         }
+        if (key == KeyEvent.VK_RIGHT) {
+            rightPressed = false;
+        }
+    }
+
+    private void resetGame() {
+        ship.resetPosition();
+        bullets.clear();
+        aliens.clear();
+        gameRunning = true;
+        scoreManager.resetCurrentScore();
+        alienColumns = 3;
+        alienRows = 2;
+        alienVelocityX = 1;
+        createAliens();
+        gameLoop.start();
+    }
+    
+    private void fireBullet() {
+        bullets.add(new Bullet(
+            ship.getX() + ship.getWidth() * 15/32,
+            ship.getY(),
+            bulletWidth,
+            bulletHeight,
+            bulletVelocityY
+        ));
+    }
+    
+    private void pauseGame() {
+        if (gameRunning && !gamePaused) {
+            gamePaused = true;
+            gameLoop.stop();
+        }
+    }
+    
+    private void resumeGame() {
+        if (gameRunning && gamePaused) {
+            gamePaused = false;
+            gameLoop.start();
+        }
+    }
+    
+    private void returnToMainMenu() {
+        gameLoop.stop();
+        
+        if (gameRunning) {
+            scoreManager.saveHighScore();
+        }
+        
+        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+        frame.dispose();
+        
+        // 创建并显示游戏选择界面，而不是返回到GameLauncher
+        SwingUtilities.invokeLater(() -> {
+            com.groupproject.game.ui.MainMenuUI mainMenu = new com.groupproject.game.ui.MainMenuUI();
+            mainMenu.showSinglePlayerGameSelection(); // 直接显示单人游戏选择界面
+            mainMenu.run();
+        });
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (gameRunning && !gamePaused) {
+            move();
+        }
+        repaint();
     }
 }

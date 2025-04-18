@@ -1,4 +1,6 @@
-package com.groupproject.game.singleplayergames.spaceInvadersGame;
+package com.groupproject.game.singleplayergames.spaceInvadersGame.object;
+
+import com.groupproject.game.singleplayergames.spaceInvadersGame.GameObject;
 
 import java.awt.*;
 

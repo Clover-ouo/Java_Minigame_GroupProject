@@ -162,8 +162,8 @@ public class ReversiUI {
         // 创建标题面板
         JPanel titlePanel = UIEffectsUtil.createCartoonPanel(new FlowLayout(FlowLayout.CENTER), 
                 new Color(MACARON_LAVENDER_LIGHT.getRed(), MACARON_LAVENDER_LIGHT.getGreen(), MACARON_LAVENDER_LIGHT.getBlue(), 220));
-        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("翻转棋 Reversi", 
-                new Font("微软雅黑", Font.BOLD, 24), new Color(80, 45, 120));
+        JLabel titleLabel = UIEffectsUtil.createCartoonTitle("Reversi", 
+                new Font("Arial", Font.BOLD, 24), new Color(80, 45, 120));
         titlePanel.add(titleLabel);
         
         // 创建信息面板
@@ -181,8 +181,8 @@ public class ReversiUI {
         JLabel avatar1Label = new JLabel(new ImageIcon(avatar1));
         avatar1Label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
         
-        player1Label = new JLabel("<html>" + player1Name + "<br><font size='-1'>黑棋</font></html>");
-        player1Label.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        player1Label = new JLabel("<html>" + player1Name + "<br><font size='-1'>Black</font></html>");
+        player1Label.setFont(new Font("Arial", Font.BOLD, 16));
         player1Label.setForeground(UIEffectsUtil.PRIMARY_COLOR);
         player1Label.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Color.BLACK, 2, true),
@@ -196,16 +196,16 @@ public class ReversiUI {
         JLabel avatar2Label = new JLabel(new ImageIcon(avatar2));
         avatar2Label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
         
-        player2Label = new JLabel("<html>" + player2Name + "<br><font size='-1'>白棋</font></html>");
-        player2Label.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        player2Label = new JLabel("<html>" + player2Name + "<br><font size='-1'>White</font></html>");
+        player2Label.setFont(new Font("Arial", Font.BOLD, 16));
         player2Label.setForeground(UIEffectsUtil.SECONDARY_COLOR);
         
         player2Panel.add(avatar2Label, BorderLayout.WEST);
         player2Panel.add(player2Label, BorderLayout.CENTER);
         
         // 分数显示
-        scoreLabel = new JLabel("黑棋: 2  白棋: 2");
-        scoreLabel.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        scoreLabel = new JLabel("Black: 2  White: 2");
+        scoreLabel.setFont(new Font("Arial", Font.BOLD, 16));
         scoreLabel.setHorizontalAlignment(JLabel.CENTER);
         scoreLabel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
@@ -214,8 +214,8 @@ public class ReversiUI {
         scoreLabel.setOpaque(true);
         
         // 游戏状态
-        statusLabel = new JLabel("请选择先手玩家");
-        statusLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        statusLabel = new JLabel("Turn: " + player1Name + " (Black)");
+        statusLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         statusLabel.setHorizontalAlignment(JLabel.CENTER);
         statusLabel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true),
@@ -228,12 +228,12 @@ public class ReversiUI {
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setOpaque(false);
         
-        surrenderButton = UIEffectsUtil.createCartoonButton("认输", 100, 40, 
+        surrenderButton = UIEffectsUtil.createCartoonButton("Surrender", 100, 40, 
                 new Color(255, 107, 107, 220));
         surrenderButton.setEnabled(false);
         surrenderButton.addActionListener(e -> handleSurrender());
         
-        exitButton = UIEffectsUtil.createCartoonButton("返回", 100, 40, 
+        exitButton = UIEffectsUtil.createCartoonButton("Back", 100, 40, 
                 new Color(120, 120, 120, 220));
         exitButton.addActionListener(e -> parentUI.showGameSelection());
         
@@ -323,8 +323,8 @@ public class ReversiUI {
                 new Color(255, 255, 255, 240));
         dialogPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         
-        JLabel questionLabel = UIEffectsUtil.createCartoonTitle("请选择先手玩家", 
-                new Font("微软雅黑", Font.BOLD, 20), UIEffectsUtil.PRIMARY_COLOR);
+        JLabel questionLabel = UIEffectsUtil.createCartoonTitle("Select First Player",
+                new Font("Arial", Font.BOLD, 20), UIEffectsUtil.PRIMARY_COLOR);
         questionLabel.setHorizontalAlignment(JLabel.CENTER);
         questionLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         
@@ -345,7 +345,7 @@ public class ReversiUI {
             game.setCurrentPlayerIndex(0);
             updatePlayerLabels();
             updateScoreLabel();
-            statusLabel.setText("轮到 " + player1Name + " (黑棋) 下棋");
+            statusLabel.setText("Turn: " + player1Name + " (Black)");
             surrenderButton.setEnabled(true);
             Window window = SwingUtilities.getWindowAncestor(dialogPanel);
             window.dispose();
@@ -371,7 +371,7 @@ public class ReversiUI {
             game.setCurrentPlayerIndex(1);
             updatePlayerLabels();
             updateScoreLabel();
-            statusLabel.setText("轮到 " + player2Name + " (白棋) 下棋");
+            statusLabel.setText("Turn: " + player2Name + " (White)");
             surrenderButton.setEnabled(true);
             Window window = SwingUtilities.getWindowAncestor(dialogPanel);
             window.dispose();
@@ -390,7 +390,7 @@ public class ReversiUI {
         dialogPanel.add(buttonPanel, BorderLayout.CENTER);
         
         // 创建对话框
-        JDialog dialog = new JDialog(mainFrame, "选择先手玩家", true);
+        JDialog dialog = new JDialog(mainFrame, "Select First Player", true);
         dialog.setContentPane(dialogPanel);
         dialog.setSize(350, 200);
         dialog.setLocationRelativeTo(mainFrame);
@@ -441,7 +441,7 @@ public class ReversiUI {
             }
         }
         
-        scoreLabel.setText("黑棋: " + blackCount + "  白棋: " + whiteCount);
+        scoreLabel.setText("Black: " + blackCount + "  White: " + whiteCount);
     }
     
     /**
@@ -482,8 +482,8 @@ public class ReversiUI {
                 endGame();
             } else {
                 String currentPlayerName = game.getCurrentPlayerIndex() == 0 ? player1Name : player2Name;
-                String stoneName = game.getCurrentPlayerIndex() == 0 ? "黑棋" : "白棋";
-                statusLabel.setText("上一位玩家无棋可下，轮到 " + currentPlayerName + " (" + stoneName + ") 下棋");
+                String stoneName = game.getCurrentPlayerIndex() == 0 ? "Black" : "White";
+                statusLabel.setText("Turn: " + currentPlayerName + " (" + stoneName + ")");
             }
         }
     }
@@ -513,8 +513,8 @@ public class ReversiUI {
             updateValidMoves();
             
             String currentPlayerName = game.getCurrentPlayerIndex() == 0 ? player1Name : player2Name;
-            String stoneName = game.getCurrentPlayerIndex() == 0 ? "黑棋" : "白棋";
-            statusLabel.setText("轮到 " + currentPlayerName + " (" + stoneName + ") 下棋");
+            String stoneName = game.getCurrentPlayerIndex() == 0 ? "Black" : "White";
+            statusLabel.setText("Turn: " + currentPlayerName + " (" + stoneName + ")");
         } else {
             // 无效移动提示
             JOptionPane.showMessageDialog(
@@ -529,24 +529,24 @@ public class ReversiUI {
      * 处理认输
      */
     private void handleSurrender() {
-        int currentPlayer = game.getCurrentPlayerIndex();
-        int winner = currentPlayer == 0 ? 2 : 1;
+        int currentPlayerIndex = game.getCurrentPlayerIndex();
+        int winner = (currentPlayerIndex == 0) ? 2 : 1;
         String winnerName = winner == 1 ? player1Name : player2Name;
         
         int confirm = JOptionPane.showConfirmDialog(
                 mainFrame,
-                "确定要认输吗？",
-                "认输确认",
+                "Are you sure you want to surrender?",
+                "Surrender Confirmation",
                 JOptionPane.YES_NO_OPTION);
         
         if (confirm == JOptionPane.YES_OPTION) {
             JOptionPane.showMessageDialog(
                     mainFrame,
-                    winnerName + " 获胜！",
-                    "游戏结束",
+                    winnerName + " wins!",
+                    "Game Over",
                     JOptionPane.INFORMATION_MESSAGE);
             
-            // 显示分数统计界面
+            // 显示分数面板
             parentUI.showScoreBoard(winner, 3);
         }
     }
@@ -577,16 +577,16 @@ public class ReversiUI {
         
         if (blackCount > whiteCount) {
             winner = 1;
-            message = player1Name + " (黑棋) 获胜！\n最终比分: 黑棋 " + blackCount + " - 白棋 " + whiteCount;
+            message = player1Name + " (Black) wins!\nFinal score: Black " + blackCount + " - White " + whiteCount;
             titleColor = Color.BLACK;
         } else if (whiteCount > blackCount) {
             winner = 2;
-            message = player2Name + " (白棋) 获胜！\n最终比分: 黑棋 " + blackCount + " - 白棋 " + whiteCount;
+            message = player2Name + " (White) wins!\nFinal score: Black " + blackCount + " - White " + whiteCount;
             titleColor = Color.WHITE;
         } else {
             winner = 0;
-            message = "平局！\n最终比分: 黑棋 " + blackCount + " - 白棋 " + whiteCount;
-            titleColor = new Color(150, 150, 150);
+            message = "Draw!\nFinal score: Black " + blackCount + " - White " + whiteCount;
+            titleColor = Color.GRAY;
         }
         
         // 创建更美观的游戏结束对话框
@@ -595,14 +595,14 @@ public class ReversiUI {
         dialogPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         
         // 结果标题
-        String titleText = (winner == 0) ? "游戏平局！" : 
-                          ((winner == 1) ? player1Name + " 获胜！" : player2Name + " 获胜！");
+        String titleText = (winner == 0) ? "Game over! Draw!" : 
+                          ((winner == 1) ? player1Name + " wins!" : player2Name + " wins!");
         JLabel resultLabel = UIEffectsUtil.createCartoonTitle(titleText, 
-                new Font("微软雅黑", Font.BOLD, 24), 
-                (winner == 0) ? new Color(150, 150, 150) : 
+                new Font("Arial", Font.BOLD, 24), 
+                (winner == 0) ? new Color(100, 100, 100) : 
                                ((winner == 1) ? UIEffectsUtil.PRIMARY_COLOR : UIEffectsUtil.SECONDARY_COLOR));
         resultLabel.setHorizontalAlignment(JLabel.CENTER);
-        resultLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
+        resultLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         
         // 添加胜利图标或奖杯图标
         JPanel iconPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -622,15 +622,15 @@ public class ReversiUI {
         iconPanel.add(trophyLabel);
         
         // 显示得分
-        JLabel scoreDetailsLabel = new JLabel("最终比分: 黑棋 " + blackCount + " - 白棋 " + whiteCount, JLabel.CENTER);
-        scoreDetailsLabel.setFont(new Font("微软雅黑", Font.PLAIN, 16));
+        JLabel scoreDetailsLabel = new JLabel("Final score: Black " + blackCount + " - White " + whiteCount, JLabel.CENTER);
+        scoreDetailsLabel.setFont(new Font("Arial", Font.PLAIN, 16));
         
         // 按钮面板
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.setOpaque(false);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
         
-        JButton okButton = UIEffectsUtil.createCartoonButton("确定", 100, 40, MACARON_LAVENDER);
+        JButton okButton = UIEffectsUtil.createCartoonButton("OK", 100, 40, MACARON_LAVENDER);
         AnimationManager.addButtonClickAnimation(okButton);
         
         okButton.addActionListener(e -> {
@@ -653,7 +653,7 @@ public class ReversiUI {
         dialogPanel.add(buttonPanel, BorderLayout.SOUTH);
         
         // 创建对话框
-        JDialog dialog = new JDialog(mainFrame, "游戏结束", true);
+        JDialog dialog = new JDialog(mainFrame, "Game over", true);
         dialog.setContentPane(dialogPanel);
         dialog.setSize(350, 300);
         dialog.setLocationRelativeTo(mainFrame);
@@ -675,7 +675,7 @@ public class ReversiUI {
         JOptionPane.showMessageDialog(
                 mainFrame,
                 message,
-                "游戏结束",
+                "Game over",
                 JOptionPane.INFORMATION_MESSAGE);
         
         // 显示分数统计界面
