@@ -131,9 +131,13 @@ public class GameUI {
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(50, 100, 50, 100));
         buttonPanel.add(buttonContentPanel, BorderLayout.CENTER);
         
-        JButton startButton = UIEffectsUtil.createCartoonButton("Start Game", 200, 50, UIEffectsUtil.PRIMARY_COLOR);
-        JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 200, 50, UIEffectsUtil.SECONDARY_COLOR);
-        
+        JButton startButton = UIEffectsUtil.createCartoonButton("Start Game", 150, 50, UIEffectsUtil.PRIMARY_COLOR);
+        JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 150, 50, UIEffectsUtil.SECONDARY_COLOR);
+
+        // 强制设置按钮的最大尺寸
+        startButton.setMaximumSize(new Dimension(150, 50));
+        exitButton.setMaximumSize(new Dimension(150, 50));
+
         // Add return button
         JButton returnButton = UIEffectsUtil.createCartoonButton("Return", 200, 50, new Color(120, 120, 120));
         

@@ -5,11 +5,10 @@ import com.groupproject.game.singleplayergames.spaceInvadersGame.SpaceInvadersLa
 import com.groupproject.game.ui.utils.AnimationManager;
 import com.groupproject.game.ui.utils.ImageResourceManager;
 import com.groupproject.game.ui.utils.UIEffectsUtil;
-
-import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import javax.swing.*;
 
 /**
  * MainMenuUI is the main menu interface for the game
@@ -120,13 +119,18 @@ public class MainMenuUI {
         buttonContentPanel.setLayout(boxLayout);
         buttonContentPanel.setOpaque(false);
 
-        JPanel buttonPanel = UIEffectsUtil.createCartoonPanel(new BorderLayout(),
-                new Color(255, 255, 255, 150));
+        JPanel buttonPanel = new JPanel();
+        BoxLayout buttonBoxLayout = new BoxLayout(buttonPanel, BoxLayout.Y_AXIS);
+        buttonPanel.setLayout(buttonBoxLayout);
+        buttonPanel.setOpaque(false);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(50, 100, 50, 100));
-        buttonPanel.add(buttonContentPanel, BorderLayout.CENTER);
 
-        JButton startButton = UIEffectsUtil.createCartoonButton("Start Game", 200, 50, UIEffectsUtil.PRIMARY_COLOR);
-        JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 200, 50, UIEffectsUtil.SECONDARY_COLOR);
+        JButton startButton = UIEffectsUtil.createCartoonButton("Start Game", 260, 50, UIEffectsUtil.PRIMARY_COLOR);
+        JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 260, 50, UIEffectsUtil.SECONDARY_COLOR);
+
+        // 强制设置按钮的最大尺寸
+        startButton.setMaximumSize(new Dimension(260, 50));
+        exitButton.setMaximumSize(new Dimension(260, 50));
 
         // Add button animation effect
         AnimationManager.addButtonClickAnimation(startButton);
@@ -144,6 +148,8 @@ public class MainMenuUI {
         buttonContentPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         buttonContentPanel.add(exitButton);
         buttonContentPanel.add(Box.createVerticalGlue());
+
+        buttonPanel.add(buttonContentPanel);
 
         // Center button panel
         JPanel centerPanel = new JPanel(new GridBagLayout());
@@ -515,4 +521,4 @@ public class MainMenuUI {
     public void run() {
         mainFrame.setVisible(true);
     }
-} 
+}
