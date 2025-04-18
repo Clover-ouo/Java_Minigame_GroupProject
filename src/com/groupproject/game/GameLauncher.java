@@ -1,25 +1,18 @@
 package com.groupproject.game;
 
-import com.groupproject.game.boardgames.exceptions.NoFlipException;
+import com.groupproject.game.singleplayergames.spaceInvadersGame.SpaceInvadersLauncher;
+import com.groupproject.game.ui.GameUI;
 import com.groupproject.game.ui.TerminalUI;
-
-import java.util.Scanner;
-
-/**
- * 游戏平台启动入口。
- * 1. 首先询问启动哪个 UI（Terminal UI 或 Image UI）。
- * 2. 根据选择启动对应的 UI（目前仅 Terminal UI 实现，Image UI 尚未实现）。
- * 或者是之后图形UI做好直接使用，Terminal UI只是用于测试
- */
 import java.util.Scanner;
 
 public class GameLauncher {
-    public static void main(String[] args) throws NoFlipException {
+    public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Welcome to the game Platform launcher!");
         System.out.println("Please select the UI:");
-        System.out.println("1. Terminal UI");
-        System.out.println("2. Image UI");
+        System.out.println("1. Terminal UI for boardgames");
+        System.out.println("2. Graphic UI for boardgames");
+        System.out.println("3. Single-player game - Space Invaders");
 
         int uiChoice = getUserInput(scanner);
 
@@ -32,9 +25,12 @@ public class GameLauncher {
                     isValid = true;
                     break;
                 case 2:
-                    System.out.println("The Image UI is not yet implemented, please select Terminal UI.");
-                    TerminalUI defaultUI = new TerminalUI();    // 这里之后直接衔接做好的图像UI
-                    defaultUI.run();    // 这里之后直接衔接做好的图像UI
+                    GameUI gameUI = new GameUI();
+                    gameUI.run();
+                    isValid = true;
+                    break;
+                case 3:
+                    SpaceInvadersLauncher.main(new String[0]); // Launch Space Invaders
                     isValid = true;
                     break;
                 default:

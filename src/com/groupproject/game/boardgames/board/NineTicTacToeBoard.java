@@ -275,4 +275,15 @@ public class NineTicTacToeBoard extends Board implements BaseRule, Consecutive {
         }
         return true;
     }
+
+    /**
+     * 获取全局棋盘中指定位置的状态
+     * @return 0-未决出，1-玩家1赢，2-玩家2赢，3-平局
+     */
+    public int getGlobalBoardState(int globalRow, int globalCol) {
+        if (globalRow >= 0 && globalRow < 3 && globalCol >= 0 && globalCol < 3) {
+            return globalBoard[globalRow][globalCol];
+        }
+        return 0;
+    }
 }

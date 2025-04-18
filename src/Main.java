@@ -1,6 +1,9 @@
-// 这个Main并不会使用
+import com.groupproject.game.ui.GameUI;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello, World!");
+        // 创建并启动游戏UI
+        GameUI gameUI = new GameUI();
+        gameUI.run();
     }
-}
+} 

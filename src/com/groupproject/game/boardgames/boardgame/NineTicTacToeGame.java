@@ -221,6 +221,59 @@ public class NineTicTacToeGame extends Game {
     public int getNextGlobalCol() {
         return nextGlobalCol;
     }
+    
+    /**
+     * 获取指定全局位置小棋盘的胜负状态
+     * @return ' '表示未决出，'O'表示玩家1赢，'X'表示玩家2赢，'D'表示平局
+     */
+    public char getSmallBoardWinner(int globalRow, int globalCol) {
+        NineTicTacToeBoard ntttBoard = (NineTicTacToeBoard) board;
+        int state = ntttBoard.getGlobalBoardState(globalRow, globalCol);
+        
+        if (state == 0) {
+            return ' '; // 未决出
+        } else if (state == 1) {
+            return 'O'; // 玩家1赢
+        } else if (state == 2) {
+            return 'X'; // 玩家2赢
+        } else {
+            return 'D'; // 平局
+        }
+    }
+    
+    /**
+     * 获取整个棋盘状态，用于UI绘制
+     * @return 四维数组，表示[全局行][全局列][局部行][局部列]处的棋子状态
+     */
+    public char[][][][] getBoardState() {
+        char[][][][] boardState = new char[3][3][3][3];
+        
+        // 从内部棋盘获取数据并转换为字符表示
+        int[][] internalBoard = board.getInternalBoard();
+        
+        for (int gr = 0; gr < 3; gr++) {
+            for (int gc = 0; gc < 3; gc++) {
+                for (int lr = 0; lr < 3; lr++) {
+                    for (int lc = 0; lc < 3; lc++) {
+                        // 计算实际位置
+                        int row = gr * 3 + lr;
+                        int col = gc * 3 + lc;
+                        
+                        // 根据内部值转换为字符
+                        if (internalBoard[row][col] == 1) {
+                            boardState[gr][gc][lr][lc] = 'O';
+                        } else if (internalBoard[row][col] == 2) {
+                            boardState[gr][gc][lr][lc] = 'X';
+                        } else {
+                            boardState[gr][gc][lr][lc] = ' ';
+                        }
+                    }
+                }
+            }
+        }
+        
+        return boardState;
+    }
 
     // 重置游戏状态
     public void resetGame() {
