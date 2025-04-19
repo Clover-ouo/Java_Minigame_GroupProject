@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
  * 内部棋盘：所有位置均有效，初始都为 0；
  * 外部棋盘：打印时将 0 映射为 "."，1 映射为 "O"，2 映射为 "X"；并显示行、列索引辅助看棋盘
  */
-public class GomokuBoard extends Board implements BaseRule, Consecutive {
+public class GomokuBoard extends Board implements Consecutive {
 
     public GomokuBoard(int rows, int cols) {
         super(rows, cols);

@@ -5,7 +5,7 @@ package com.groupproject.game.boardgames.board;
  * 内部棋盘使用 int[][] 记录状态：-1（无效下棋位）、0（空）、1（player1）、2（player2）；
  * 外部棋盘用于在终端显示，采用 functional programming 方式打印并标注坐标
  */
-public abstract class Board {
+public abstract class Board implements BaseRule{
     protected int[][] internalBoard;
     protected int rows;
     protected int cols;

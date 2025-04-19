@@ -294,8 +294,10 @@ public class GameUI {
         
         JButton confirmButton = UIEffectsUtil.createCartoonButton("Confirm", 150, 50, UIEffectsUtil.PRIMARY_COLOR);
         JButton backButton = UIEffectsUtil.createCartoonButton("Return", 150, 50, UIEffectsUtil.SECONDARY_COLOR);
-        JButton returnMainButton = UIEffectsUtil.createCartoonButton("Return Main Menu", 150, 50, new Color(120, 120, 120));
-        
+        JButton returnMainButton = UIEffectsUtil.createCartoonButton("Return Main Menu", 200, 50, new Color(120, 120, 120));
+
+        returnMainButton.setMaximumSize(new Dimension(200, 50));
+
         // Add button animation effect
         AnimationManager.addButtonClickAnimation(confirmButton);
         AnimationManager.addButtonClickAnimation(backButton);
@@ -884,8 +886,9 @@ public class GameUI {
         
         JButton playAgainButton = UIEffectsUtil.createCartoonButton("Play Again", 150, 50, 
                 UIEffectsUtil.PRIMARY_COLOR);
-        JButton newGameButton = UIEffectsUtil.createCartoonButton("Select Other Game", 150, 50, 
+        JButton newGameButton = UIEffectsUtil.createCartoonButton("Select Other Game", 200, 50,
                 new Color(95, 201, 74));
+        newGameButton.setMaximumSize(new Dimension(200, 50));
         JButton exitButton = UIEffectsUtil.createCartoonButton("Exit Game", 150, 50, 
                 UIEffectsUtil.SECONDARY_COLOR);
         

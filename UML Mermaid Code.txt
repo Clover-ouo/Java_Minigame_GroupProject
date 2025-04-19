@@ -1,133 +1,241 @@
 classDiagram
-    %% 抽象类 Game
-    class Game {
-      <<abstract>>
-      - board : Board
-      - players : List~Player~
-      - currentPlayerIndex : int
-      - round : int
-      - playerScores : Map~Player, Integer~
-      + initializeBoard() : void
-      + initializePlayers() : void
-      + getCurrentPlayer() : Player
-      + getBoard() : Board
-      + getRound() : int
-      + getPlayers() : List<Player> 
-      + getCurrentPlayerIndex() : int
-      + setCurrentPlayerIndex(int currentPlayerIndex) : void
-      + isValidMove(move : Move) : boolean
-      + makeMove(move : Move) : void
-      + checkWin() : boolean
-      + isDraw() : boolean
-      + validateMove(board : Board, move : Move) : boolean
-      + getValidMoves() : Move[]
-      + checkWinCondition(board : Board, move : Move) : boolean
-      + checkDrawCondition(board : Board) : boolean
-      + switchRound() : void
-      + updateScore(player : Player, score : int) : void
-    }
-
-    %% GomokuGame 继承 Game
-    class GomokuGame {
-      + GomokuGame()
-      + initializeBoard() : void
-      + initializePlayers() : void
-      + isValidMove(move : Move) : boolean
-      + makeMove(move : Move) : void
-      + checkWin() : boolean
-      + isDraw() : boolean
-      + validateMove(board : Board, move : Move) : boolean
-      + getValidMoves() : Move[]
-      + checkWinCondition(board : Board, move : Move) : boolean
-      + checkDrawCondition(board : Board) : boolean
-    }
-    Game <|-- GomokuGame
-
-    %% 抽象类 Board
+    %% Package: boardgames.board
     class Board {
-      <<abstract>>
-      - internalBoard : int[][]
-      - rows : int
-      - cols : int
-      + getInternalBoard() : int[][]
-      + getRows() : int
-      + getCols() : int
-      + initializeInternalBoard() : void
-      + printExternalBoard() : void
+        <<abstract>>
+        # internalBoard : int[][]
+        # rows : int
+        # cols : int
+        + getInternalBoard() : int[][]
+        + getRows() : int
+        + getCols() : int
+        + initializeInternalBoard()* : void
+        + printExternalBoard()* : void
     }
 
-    %% GomokuBoard 继承 Board
+    class BaseRule {
+        <<interface>>
+        + isWithinBounds(row : int, col : int) : boolean
+        + isCellEmpty(row : int, col : int) : boolean
+        + placeMove(row : int, col : int, playerId : int) : void
+    }
+
+    class Consecutive {
+        <<interface>>
+        + countConsecutive(row : int, col : int, deltaRow : int, deltaCol : int, playerId : int) : int
+    }
+
     class GomokuBoard {
-      + GomokuBoard(rows : int, cols : int)
-      + initializeInternalBoard() : void
-      + printExternalBoard() : void
-      + isWithinBounds(row : int, col : int) : boolean
-      + isCellEmpty(row : int, col : int) : boolean
-      + placeMove(row : int, col : int, playerId : int) : void
-      + countConsecutive(row : int, col : int, deltaRow : int, deltaCol : int, playerId : int) : int
-      + isFull() : boolean
+        + GomokuBoard(rows : int, cols : int)
+        + initializeInternalBoard() : void
+        + printExternalBoard() : void
+        + isWithinBounds(row : int, col : int) : boolean
+        + isCellEmpty(row : int, col : int) : boolean
+        + placeMove(row : int, col : int, playerId : int) : void
+        + countConsecutive(row : int, col : int, deltaRow : int, deltaCol : int, playerId : int) : int
+        + isFull() : boolean
     }
-    Board <|-- GomokuBoard
 
-    %% Move 接口与 GomokuMove 实现
+    class NineTicTacToeBoard {
+        + NineTicTacToeBoard()
+        + initializeInternalBoard() : void
+        + printExternalBoard() : void
+        + isWithinBounds(row : int, col : int) : boolean
+        + isCellEmpty(row : int, col : int) : boolean
+        + placeMove(row : int, col : int, playerId : int) : void
+        + canPlayInGlobalBoard(globalRow : int, globalCol : int) : boolean
+        + checkGlobalBoardWinner() : int
+        + isGlobalBoardFull() : boolean
+        + getGlobalBoardState(globalRow : int, globalCol : int) : int
+    }
+
+    class ReversiBoard {
+        + ReversiBoard(rows : int, cols : int)
+        + initializeInternalBoard() : void
+        + printExternalBoard() : void
+        + isWithinBounds(row : int, col : int) : boolean
+        + isCellEmpty(row : int, col : int) : boolean
+        + placeMove(row : int, col : int, playerId : int) : void
+    }
+
+    %% Package: boardgames.move
     class Move {
-      <<interface>>
-      + getRow(): int
-      + getCol(): int
+        <<interface>>
+        + getRow() : int
+        + getCol() : int
     }
 
-    %% Rule 接口与 GomokuMove 实现
-    class Rule {
-      <<interface>>
-      + isWithinBounds(row: int, col: int): boolean
-      + isCellEmpty(row: int, col: int): boolean
-      + placeMove(row: int, col: int, playerId: int): void
-      + countConsecutive(row: int, col: int, deltaRow: int, deltaCol: int, playerId: int): int
-      + isFull(): Boolean
+    class BoardGameMove {
+        - row : int
+        - col : int
+        + BoardGameMove(row : int, col : int)
+        + getRow() : int
+        + getCol() : int
     }
-    
-    class GomokuMove {
-      - row : int
-      - col : int
-      + GomokuMove(row : int, col : int)
-      + getRow() : int
-      + getCol() : int
-    }
-    Move <|.. GomokuMove
-    Rule <|.. GomokuMove
 
-    %% Player 类
+    class NineTicTacToeMove {
+        - globalRow : int
+        - globalCol : int
+        - localRow : int
+        - localCol : int
+        + NineTicTacToeMove(globalRow : int, globalCol : int, localRow : int, localCol : int)
+        + getGlobalRow() : int
+        + getGlobalCol() : int
+        + getLocalRow() : int
+        + getLocalCol() : int
+    }
+
+    %% Package: boardgames.boardgame
+    class Game {
+        <<abstract>>
+        # board : Board
+        # players : List~Player~
+        # currentPlayerIndex : int
+        # round : int
+        # playerScores : Map~Player, Integer~
+        + initializeBoard()* : void
+        + initializePlayers()* : void
+        + getCurrentPlayer() : Player
+        + getBoard() : Board
+        + getRound() : int
+        + getPlayers() : List~Player~
+        + getCurrentPlayerIndex() : int
+        + setCurrentPlayerIndex(int) : void
+        + isValidMove(Move)* : boolean
+        + makeMove(Move)* : void
+        + validateMove(Board, Move)* : boolean
+        + getValidMoves()* : Move[]
+        + checkWinCondition(Board, Move)* : boolean
+        + checkDrawCondition(Board)* : boolean
+        + switchRound() : void
+        + updateScore(Player, int) : void
+    }
+
+    class GomokuGame {
+        + GomokuGame()
+        + initializeBoard() : void
+        + initializePlayers() : void
+        + isValidMove(Move) : boolean
+        + makeMove(Move) : void
+        + validateMove(Board, Move) : boolean
+        + getValidMoves() : Move[]
+        + checkWinCondition(Board, Move) : boolean
+        + checkDrawCondition(Board) : boolean
+    }
+
+    class NineTicTacToeGame {
+        - nextGlobalRow : int
+        - nextGlobalCol : int
+        + NineTicTacToeGame()
+        + initializeBoard() : void
+        + initializePlayers() : void
+        + isValidMove(Move) : boolean
+        + makeMove(Move) : void
+        + validateMove(Board, Move) : boolean
+        + getValidMoves() : Move[]
+        + checkWinCondition(Board, Move) : boolean
+        + checkDrawCondition(Board) : boolean
+        + getNextGlobalRow() : int
+        + getNextGlobalCol() : int
+        + getSmallBoardWinner(int, int) : char
+        + getBoardState() : char[][][][]
+        + resetGame() : void
+    }
+
+    class ReversiGame {
+        + ReversiGame()
+        + initializeBoard() : void
+        + initializePlayers() : void
+        + isValidMove(Move) : boolean
+        + makeMove(Move) : void
+        + validateMove(Board, Move) : boolean
+        + getValidMoves() : Move[]
+        + checkWinCondition(Board, Move) : boolean
+        + checkDrawCondition(Board) : boolean
+    }
+
+    %% Package: boardgames.exceptions
+    class NoFlipException {
+        + NoFlipException(message : String)
+    }
+
+    %% Package: player
     class Player {
-      - name : String
-      - symbol : char
-      - playerId : int
-      + Player(name : String, symbol : char, playerId : int)
-      + getName() : String
-      + getSymbol() : char
-      + getPlayerId() : int
-      + setName(name : String) : void
+        - name : String
+        - symbol : char
+        - playerId : int
+        + Player(name : String, symbol : char, playerId : int)
+        + getName() : String
+        + getSymbol() : char
+        + getPlayerId() : int
+        + setName(String) : void
     }
 
-    %% TerminalUI 类（位于 UI 包下）
-    class TerminalUI {
-      - scanner : Scanner
-      - recordsFolder : String
-      + TerminalUI()
-      - loadPlayerRecord(playerName : String) : int
-      - savePlayerRecord(playerName : String, score : int) : void
-      - appendGameRecord(record : String) : void
-      - chooseFirstPlayer(game : Game) : void
-      - playGame(game : Game) : String
-      - postGameMenu() : int
-      + run() : void
+    %% Package: singleplayergames
+    class SinglePlayer {
+        - name : String
+        - highScore : int
+        + SinglePlayer(name : String)
+        + getName() : String
+        + getHighScore() : int
+        + setHighScore(score : int) : void
     }
 
-    %% GameLauncher 类（主启动入口）
-    class GameLauncher {
-      + main(args : String[]) : void
+    %% Package: singleplayergames.brickBreaker
+    class BrickBreaker {
+        - WIDTH : int
+        - HEIGHT : int
+        - DELAY : int
+        - BRICK_SCORE : int
+        - timer : Timer
+        - paddle : Paddle
+        - ball : Ball
+        - brickManager : BrickManager
+        - scoreManager : ScoreManager
+        - gameRunning : boolean
+        - rightPressed : boolean
+        - leftPressed : boolean
+        - gamePaused : boolean
+        + BrickBreaker(playerName : String)
+        + initGame() : void
+        + paintComponent(Graphics) : void
+        + actionPerformed(ActionEvent) : void
+        + keyPressed(KeyEvent) : void
+        + keyReleased(KeyEvent) : void
+        + keyTyped(KeyEvent) : void
+        + restartGame() : void
+        + pauseGame() : void
+        + resumeGame() : void
+        + returnToMainMenu() : void
     }
 
-    %% 类之间的关联和依赖关系
-    GomokuGame "1" -- "*" Player : "players"
-    TerminalUI ..> GomokuGame : "instantiates"
-    GameLauncher ..> TerminalUI : "uses"
+    %% Package: singleplayergames.spaceInvaders
+    class SpaceInvadersLauncher {
+        + SpaceInvadersLauncher()
+        + main(String[]) : void
+    }
+
+    %% 继承关系
+    Board <|-- GomokuBoard
+    Board <|-- NineTicTacToeBoard
+    Board <|-- ReversiBoard
+    BaseRule <|.. GomokuBoard
+    BaseRule <|.. NineTicTacToeBoard
+    BaseRule <|.. ReversiBoard
+    Consecutive <|.. GomokuBoard
+    Move <|.. BoardGameMove
+    Move <|.. NineTicTacToeMove
+    Game <|-- GomokuGame
+    Game <|-- NineTicTacToeGame
+    Game <|-- ReversiGame
+
+    %% 关联关系
+    Game "1" -- "*" Player : has
+    Game "1" -- "1" Board : uses
+    GomokuGame "1" -- "1" GomokuBoard : uses
+    NineTicTacToeGame "1" -- "1" NineTicTacToeBoard : uses
+    ReversiGame "1" -- "1" ReversiBoard : uses
+    BrickBreaker "1" -- "1" ScoreManager : manages
+    BrickBreaker "1" -- "1" Paddle : controls
+    BrickBreaker "1" -- "1" Ball : uses
+    BrickBreaker "1" -- "1" BrickManager : manages
+    SpaceInvadersLauncher ..> SinglePlayer : uses

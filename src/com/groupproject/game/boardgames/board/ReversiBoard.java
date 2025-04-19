@@ -3,7 +3,7 @@ package com.groupproject.game.boardgames.board;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class ReversiBoard extends Board implements BaseRule{
+public class ReversiBoard extends Board {
 
     public ReversiBoard(int rows, int cols){
         super(rows, cols);

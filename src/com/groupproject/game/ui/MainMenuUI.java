@@ -364,7 +364,8 @@ public class MainMenuUI {
 
         // Space invaders game card
         JPanel spaceInvadersCard = createGameCard("Space Invaders", 
-                "Classic arcade game, destroy aliens to protect Earth", new Color(70, 130, 180));
+                "<html>Classic arcade game, destroy aliens to protect Earth<br>Players press the P key to pause the game, press the P key again to unpause, press the esc key to exit the game, and the left and right keys control left and right movement</html>", 
+                new Color(70, 130, 180));
         
         spaceInvadersCard.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -375,7 +376,8 @@ public class MainMenuUI {
 
         // Brick breaker game card
         JPanel brickBreakerCard = createGameCard("Brick Breaker", 
-                "Classic casual game, control the paddle to bounce the ball and break bricks", new Color(178, 34, 34));
+                "<html>Classic casual game, control the paddle to bounce the ball and break bricks<br>Players press the P key to pause the game, press the P key again to unpause, press the esc key to exit the game, and the left and right keys control left and right movement</html>", 
+                new Color(178, 34, 34));
         
         brickBreakerCard.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override

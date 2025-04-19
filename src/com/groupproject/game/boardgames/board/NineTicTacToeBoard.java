@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
  * 内部棋盘：由9个3x3的小棋盘组成，形成一个9x9的大棋盘
  * 全局棋盘：跟踪9个小棋盘的胜负情况
  */
-public class NineTicTacToeBoard extends Board implements BaseRule, Consecutive {
+public class NineTicTacToeBoard extends Board implements Consecutive {
     // 全局棋盘，记录每个小棋盘的胜负情况：0-未决出，1-玩家1赢，2-玩家2赢，3-平局
     private int[][] globalBoard;
 
