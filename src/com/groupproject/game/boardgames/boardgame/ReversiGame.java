@@ -13,6 +13,7 @@ import java.util.Scanner;
 
 public class ReversiGame extends Game {
 
+    // 8 direction
     private static final int[][] EIGHT_DIRECTIONS = {{0, 1}, {1, 1}, {1, 0}, {1, -1},
             {0, -1}, {-1, -1}, {-1, 0}, {-1, 1}};
 
@@ -41,17 +42,16 @@ public class ReversiGame extends Game {
 
     @Override
     public boolean isValidMove(Move move){
-        return !getFlip((BoardGameMove) move).isEmpty();
+        return !getFlip(move).isEmpty();
     }
 
-    private List<int[]> getFlip(BoardGameMove move){
+    // getting the tiles need to filp
+    private List<int[]> getFlip(Move move){
         int row = move.getRow();
         int column = move.getCol();
 
         int currentPlayer = getCurrentPlayer().getPlayerId();;
         int otherPlayer;
-
-        ReversiBoard gBoard = (ReversiBoard) board;
 
         if (currentPlayer == 1){
             otherPlayer = 2;
@@ -59,7 +59,7 @@ public class ReversiGame extends Game {
             otherPlayer = 1;
         }
 
-        if (!gBoard.isWithinBounds(row, column) || !gBoard.isCellEmpty(row, column)){
+        if (!board.isWithinBounds(row, column) || !board.isCellEmpty(row, column)){
             return new ArrayList<>();
         }
 
@@ -72,27 +72,33 @@ public class ReversiGame extends Game {
             int xDirection = direction[0];
             int yDirection = direction[1];
 
+            // move to the particular direction
             x += xDirection;
             y += yDirection;
 
-            if (gBoard.isWithinBounds(x, y) && gBoard.getCell(x, y) == otherPlayer){
+            // check still within the range of the board
+            if (board.isWithinBounds(x, y) && (((ReversiBoard)board).getCell(x, y)) == otherPlayer){
                 x += xDirection;
                 y += yDirection;
 
-                if (!gBoard.isWithinBounds(x, y)){
+                if (!board.isWithinBounds(x, y)){
                     continue;
                 }
-                while (gBoard.getCell(x, y) == otherPlayer){
+
+                // continue looping until eight direction's tile in not the current use
+                while ((((ReversiBoard)board).getCell(x, y)) == otherPlayer){
                     x += xDirection;
                     y += yDirection;
-                    if (!gBoard.isWithinBounds(x, y)){
+                    if (!board.isWithinBounds(x, y)){
                         break;
                     }
                 }
-                if (!gBoard.isWithinBounds(x, y)){
+                if (!board.isWithinBounds(x, y)){
                     continue;
                 }
-                if (gBoard.getCell(x, y) == currentPlayer){
+
+                // looping back to save the flip in tilesToFlip arrayList
+                if ((((ReversiBoard)board).getCell(x, y)) == currentPlayer){
                     while (true){
                         x -= xDirection;
                         y -= yDirection;
@@ -115,18 +121,17 @@ public class ReversiGame extends Game {
 
         int currentPlayer = getCurrentPlayer().getPlayerId();
 
-        ReversiBoard gBoard = (ReversiBoard) board;
-
-        List<int[]> tilesToFlip = getFlip((BoardGameMove) move);
+        List<int[]> tilesToFlip = getFlip(move);
 
         if (tilesToFlip.isEmpty()){
             throw new NoFlipException("There is no any tiles can be fliped.");
         }
 
-        gBoard.placeMove(row, column, currentPlayer);
+        board.placeMove(row, column, currentPlayer);
 
+        // flip the tiles with the array's giving direction
         for (int[] flip : tilesToFlip){
-            gBoard.placeMove(flip[0], flip[1], currentPlayer);
+            board.placeMove(flip[0], flip[1], currentPlayer);
         }
 
     }
@@ -139,18 +144,21 @@ public class ReversiGame extends Game {
 
 
     @Override
-    public BoardGameMove[] getValidMoves(){
-        List<BoardGameMove> moves = new ArrayList<>();
+    public Move[] getValidMoves(){
+        List<Move> moves = new ArrayList<>();
 
+        // check all the place of board
         for (int i = 0; i < board.getRows(); i++){
             for (int j = 0; j < board.getCols(); j++){
-                BoardGameMove move = new BoardGameMove(i, j);
+                Move move = new BoardGameMove(i, j);
+                // check the current place to see is the place can be moved
                 if (isValidMove(move)) {
+                    // then add the place to the list
                     moves.add(move);
                 }
             }
         }
-        return moves.toArray(new BoardGameMove[0]);
+        return moves.toArray(new Move[0]);
     }
 
     // If no any validmove on the remain board,
@@ -163,16 +171,18 @@ public class ReversiGame extends Game {
 
         System.out.println("' " + getCurrentPlayer().getSymbol() + " ': " + countCurrentPlayerTiles);
 
+        // to see the opponent can still move
         switchUser();
         System.out.println("' " + getCurrentPlayer().getSymbol() + " ': " + countOtherPlayerTiles);
 
         if (getValidMoves().length == 0){
+            // switch back and send the win
             switchUser();
-
 
             if (countCurrentPlayerTiles > countOtherPlayerTiles){
                 return true;
             } else if (countCurrentPlayerTiles < countOtherPlayerTiles){
+                // switch again and send thw win, as opponent win
                 switchUser();
                 return true;
             } else{
@@ -195,11 +205,9 @@ public class ReversiGame extends Game {
 
         int countCurrentPlayerTiles = 0;
 
-        ReversiBoard gBoard = (ReversiBoard) board;
-
-        for (int i = 0; i < gBoard.getRows(); i++){
-            for (int j = 0; j < gBoard.getCols(); j++){
-                if (gBoard.getCell(i, j) == currentPlayer){
+        for (int i = 0; i < board.getRows(); i++){
+            for (int j = 0; j < board.getCols(); j++){
+                if ((((ReversiBoard)board).getCell(i, j)) == currentPlayer){
                     countCurrentPlayerTiles++;
                 }
             }
@@ -216,11 +224,9 @@ public class ReversiGame extends Game {
 
         int countOtherPlayerTiles = 0;
 
-        ReversiBoard gBoard = (ReversiBoard) board;
-
-        for (int i = 0; i < gBoard.getRows(); i++){
-            for (int j = 0; j < gBoard.getCols(); j++){
-                if (gBoard.getCell(i, j) == otherPlayer){
+        for (int i = 0; i < board.getRows(); i++){
+            for (int j = 0; j < board.getCols(); j++){
+                if ((((ReversiBoard)board).getCell(i, j)) == otherPlayer){
                     countOtherPlayerTiles++;
                 }
             }

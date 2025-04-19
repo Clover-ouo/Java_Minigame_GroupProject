@@ -3,7 +3,7 @@ package com.groupproject.game.boardgames.board;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class ReversiBoard extends Board {
+public class ReversiBoard extends Board{
 
     public ReversiBoard(int rows, int cols){
         super(rows, cols);
@@ -71,7 +71,6 @@ public class ReversiBoard extends Board {
         internalBoard[row][col] = playerId;
     }
 
-    // need change
     @Override
     public boolean isFull(){
         for (int i = 0; i < rows; i++) {
