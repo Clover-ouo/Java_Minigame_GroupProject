@@ -54,9 +54,9 @@ Players can click on the places on the chessboard to place a tile on it. Players
 
 ## Development team (EE3206 Group 16)
 - Developer: 
-   - Clover (Leader)
-   - Amanda
-   - Carrier
-   - Haolun
-   - Vance
+   - Clover (Leader): Mainly responsible for the framework of board games, frontend, and the Gomoku
+   - Amanda: Mainly responsible for the Nine Tic-Tac-Toe and frontend
+   - Carrie: Mainly responsible for the Brick Breaker
+   - Haolun: Mainly responsible for the Space Invader
+   - Vance: Mainly responsible for the Reversi
 - Version: 2.5
